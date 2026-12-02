@@ -2,7 +2,7 @@ package dev.whersss.altarLegendaryWH.menus;
 
 import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
 import dev.whersss.altarLegendaryWH.altars.Altar;
-import dev.whersss.altarLegendaryWH.weapons.relics.AltarRelic;
+import dev.whersss.altarLegendaryWH.altars.AltarPreset;
 import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -20,7 +20,7 @@ public final class AltarRecipeBook {
                     .append(Component.text("\n\n" + plugin.tr(
                             "Собери ингредиенты и нажми ПКМ по алтарю. Для рецепта конкретного алтаря введи /al recipes <ID>.",
                             "Bring the ingredients to an altar and right-click it. For a placed altar, use /al recipes <ID>."), NamedTextColor.BLACK)));
-            for (var relic : AltarRelic.values()) addPages(pages, relic.create(), relic.recipe());
+            for (var preset : AltarPreset.values()) addPages(pages, preset.createResult(), preset.recipe());
         } else {
             Altar altar = null;
             try {

@@ -1,6 +1,5 @@
 package dev.whersss.altarLegendaryWH.commands;
 
-import dev.whersss.altarLegendaryWH.weapons.relics.AltarRelic;
 import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -43,8 +42,8 @@ public class AltarLegendaryTabCompleter implements TabCompleter {
                 completions.add(p.getName());
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
-            for (AltarRelic relic : AltarRelic.values()) completions.add(relic.id());
             completions.addAll(Arrays.asList(
+                    "wand_of_illusion", "echo", "eclipse", "striker", "nuke_remote",
                     "boneblade", "bloodlust", "nightpiercer", "vulcans_crossbow", "vulcan", "frost_scythe",
                     "pale_gun", "pure_blade", "knightfall", "shadow_blade", "windweaver", "hyperion",
                     "wither_blade", "earth_gauntlet", "cutlass", "paladins_battle_axe", "crazyslots",

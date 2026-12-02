@@ -957,4 +957,64 @@ public class WeaponFactory {
             );
         }
     }
+
+    public static ItemStack getWandOfIllusion() {
+        return createAltarWeapon("wand_of_illusion", "Wand of Illusion", Material.NETHERITE_SWORD, 2, "§d", "pure",
+                "Defeat a mob to bind its form. Right-click to assume it or use its power. Sneak + left-click to release.",
+                "Победи моба, чтобы запомнить его облик. ПКМ — принять облик или применить силу. Shift + ЛКМ — снять облик.");
+    }
+
+    public static ItemStack getEcho() {
+        return createAltarWeapon("echo", "Echo", Material.NETHERITE_SWORD, 13, "§3", "earth",
+                "F — Sonic Blast: charge and throw a piercing blade. Sneak + F — shriek, slow and reveal nearby foes.",
+                "F — звуковой бросок клинка после зарядки. Shift + F — крик, замедляющий и раскрывающий врагов.");
+    }
+
+    public static ItemStack getEclipse() {
+        return createAltarWeapon("eclipse", "Eclipse", Material.NETHERITE_SWORD, 14, "§6", "gold",
+                "Day: F — Solar Inferno, sneak + F — Solar Leap. Night: F — Moonlit Stars, sneak + F — Moonlit Shadows.",
+                "Днём: F — солнечная вспышка, Shift + F — прыжок. Ночью: F — звёздный луч, Shift + F — теневой покров.");
+    }
+
+    public static ItemStack getStriker() {
+        return createAltarWeapon("striker", "Striker", Material.BOW, 1, "§c", "red",
+                "F switches Stab Shot and Orbital Shot. Fire an arrow to mark the impact point for the selected strike.",
+                "F переключает луч и орбитальный залп. Выстрели из лука, чтобы отметить точку попадания.");
+    }
+
+    public static ItemStack getNukeRemote() {
+        return createAltarWeapon("nuke_remote", "Nuke Remote", Material.PAPER, 6, "§4", "red",
+                "Aim at a block and press F to mark it. A server-wide countdown warns players before impact.",
+                "Наведи на блок и нажми F, чтобы отметить цель. Весь сервер увидит обратный отсчёт до удара.");
+    }
+
+    private static ItemStack createAltarWeapon(String id, String title, Material material, int model,
+                                                String color, String tooltip, String english, String russian) {
+        var stack = new ItemStack(resolveWeaponMaterial(id, material));
+        var meta = stack.getItemMeta();
+        tagWeapon(meta, id);
+        applyModelSettings(meta, id, model, "altar:" + id, "minecraft:" + tooltip);
+        meta.displayName(TextUtils.legacy(color + "§l" + title).decoration(TextDecoration.ITALIC, false));
+        var lore = new ArrayList<Component>();
+        StringBuilder line = new StringBuilder();
+        for (String word : tr(russian, english).split(" ")) {
+            if (line.length() + word.length() > 38) {
+                lore.add(TextUtils.legacy("§7" + line.toString().stripTrailing()));
+                line.setLength(0);
+            }
+            line.append(word).append(' ');
+        }
+        lore.add(TextUtils.legacy("§7" + line.toString().stripTrailing()));
+        meta.lore(lore);
+        meta.setUnbreakable(true);
+        meta.setMaxStackSize(1);
+        if (material == Material.NETHERITE_SWORD) {
+            meta.addEnchant(Enchantment.SHARPNESS, 5, true);
+            meta.addEnchant(Enchantment.LOOTING, 3, true);
+            if (!id.equals("wand_of_illusion")) meta.addEnchant(Enchantment.SWEEPING_EDGE, 3, true);
+        }
+        if (material == Material.BOW) meta.addEnchant(Enchantment.POWER, 5, true);
+        stack.setItemMeta(meta);
+        return stack;
+    }
 }

@@ -1,6 +1,5 @@
 package dev.whersss.altarLegendaryWH.commands;
 
-import dev.whersss.altarLegendaryWH.weapons.relics.AltarRelic;
 import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
 import dev.whersss.altarLegendaryWH.utils.TextUtils;
 import dev.whersss.altarLegendaryWH.utils.InventoryUtils;
@@ -87,8 +86,8 @@ public class AltarLegendaryCommand implements CommandExecutor {
                         WeaponFactory.getCutlass(),
                         WeaponFactory.getPaladinsBattleAxe(),
                         WeaponFactory.getCrazySlots(),
-                        AltarRelic.WAND_OF_ILLUSION.create(), AltarRelic.ECHO.create(), AltarRelic.ECLIPSE.create(),
-                        AltarRelic.STRIKER.create(), AltarRelic.NUKE_REMOTE.create()
+                        WeaponFactory.getWandOfIllusion(), WeaponFactory.getEcho(), WeaponFactory.getEclipse(),
+                        WeaponFactory.getStriker(), WeaponFactory.getNukeRemote()
                 ));
     }
 
@@ -268,7 +267,12 @@ public class AltarLegendaryCommand implements CommandExecutor {
                     case "pale_shard" -> PaleShardItem.create();
                     case "hyperion_shard" -> HyperionShardItem.create();
                     case "altar" -> plugin.getAltarManager().createAltarItem();
-                    default -> AltarRelic.byId(weapon) == null ? null : AltarRelic.byId(weapon).create();
+                    case "wand_of_illusion" -> WeaponFactory.getWandOfIllusion();
+                    case "echo" -> WeaponFactory.getEcho();
+                    case "eclipse" -> WeaponFactory.getEclipse();
+                    case "striker" -> WeaponFactory.getStriker();
+                    case "nuke_remote" -> WeaponFactory.getNukeRemote();
+                    default -> null;
                 };
 
                 if (itemToGive == null) {

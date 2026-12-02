@@ -91,6 +91,15 @@ import dev.whersss.altarLegendaryWH.weapons.paladinsbattleaxe.listeners.Paladins
 import dev.whersss.altarLegendaryWH.integrations.worldguard.WorldGuardManager;
 import dev.whersss.altarLegendaryWH.integrations.worldguard.WorldGuardAbilityGate;
 import dev.whersss.altarLegendaryWH.managers.VisualCleanupManager;
+import dev.whersss.altarLegendaryWH.managers.PlayerVisibilityManager;
+import dev.whersss.altarLegendaryWH.weapons.echo.listeners.EchoListener;
+import dev.whersss.altarLegendaryWH.weapons.echo.managers.EchoManager;
+import dev.whersss.altarLegendaryWH.weapons.eclipse.listeners.EclipseListener;
+import dev.whersss.altarLegendaryWH.weapons.eclipse.managers.EclipseManager;
+import dev.whersss.altarLegendaryWH.weapons.nukeremote.listeners.NukeRemoteListener;
+import dev.whersss.altarLegendaryWH.weapons.striker.listeners.StrikerListener;
+import dev.whersss.altarLegendaryWH.weapons.wandofillusion.listeners.WandOfIllusionListener;
+import dev.whersss.altarLegendaryWH.weapons.wandofillusion.managers.WandOfIllusionManager;
 
 public class AltarLegendaryWH extends JavaPlugin {
     @Override
@@ -111,7 +120,12 @@ public class AltarLegendaryWH extends JavaPlugin {
     private NamespacedKey knightfallTierKey;
     private PaladinsBattleAxeManager paladinsBattleAxeManager;
     private PaladinsBattleAxeListener paladinsBattleAxeListener;
-    private dev.whersss.altarLegendaryWH.weapons.relics.RelicAbilities relicAbilities;
+    private PlayerVisibilityManager visibilityManager;
+    private EchoManager echoManager;
+    private EclipseManager eclipseManager;
+    private WandOfIllusionManager wandOfIllusionManager;
+    private StrikerListener strikerListener;
+    private NukeRemoteListener nukeRemoteListener;
     private CrazySlotsManager crazySlotsManager;
     private CrazySlotsListener crazySlotsListener;
     private WorldGuardManager worldGuardManager;
@@ -182,7 +196,14 @@ public class AltarLegendaryWH extends JavaPlugin {
 
         friendManager = new FriendManager(this);
         cleanDamageManager = new CleanDamageManager(this);
-        relicAbilities = new dev.whersss.altarLegendaryWH.weapons.relics.RelicAbilities(this);
+        visibilityManager = new PlayerVisibilityManager(this);
+        visibilityManager.start();
+        echoManager = new EchoManager(this);
+        eclipseManager = new EclipseManager(this, visibilityManager);
+        wandOfIllusionManager = new WandOfIllusionManager(this, visibilityManager);
+        wandOfIllusionManager.start();
+        strikerListener = new StrikerListener(this);
+        nukeRemoteListener = new NukeRemoteListener(this);
         earthGauntletManager = new EarthGauntletManager(this);
         cutlassManager = new CutlassManager(this);
 
@@ -215,6 +236,12 @@ public class AltarLegendaryWH extends JavaPlugin {
             friendCmd.setTabCompleter(new FriendListTabCompleter(this));
         }
 
+        getServer().getPluginManager().registerEvents(visibilityManager, this);
+        getServer().getPluginManager().registerEvents(new EchoListener(echoManager), this);
+        getServer().getPluginManager().registerEvents(new EclipseListener(eclipseManager), this);
+        getServer().getPluginManager().registerEvents(new WandOfIllusionListener(wandOfIllusionManager), this);
+        getServer().getPluginManager().registerEvents(strikerListener, this);
+        getServer().getPluginManager().registerEvents(nukeRemoteListener, this);
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
         getServer().getPluginManager().registerEvents(new ChatInputListener(this), this);
         getServer().getPluginManager().registerEvents(new dev.whersss.altarLegendaryWH.weapons.boneblade.listeners.BladeListener(this), this);
@@ -421,7 +448,8 @@ public class AltarLegendaryWH extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (relicAbilities != null) relicAbilities.close();
+        if (wandOfIllusionManager != null) wandOfIllusionManager.cleanup();
+        if (visibilityManager != null) visibilityManager.cleanup();
         if (boneCooldownManager != null) boneCooldownManager.removeAllBars();
         if (bloodBossBarManager != null) bloodBossBarManager.clearAll();
         if (bloodAbilityManager != null) bloodAbilityManager.cleanup();
@@ -501,7 +529,11 @@ public class AltarLegendaryWH extends JavaPlugin {
         return isLimitsEnabled() && player.getLocation().getY() > getLegendaryMaxY();
     }
     public void resetAllCooldowns(Player player) {
-        if (relicAbilities != null) relicAbilities.reset(player);
+        if (echoManager != null) echoManager.resetCooldowns(player);
+        if (eclipseManager != null) eclipseManager.resetCooldowns(player);
+        if (wandOfIllusionManager != null) wandOfIllusionManager.resetCooldowns(player);
+        if (strikerListener != null) strikerListener.resetCooldowns(player);
+        if (nukeRemoteListener != null) nukeRemoteListener.resetCooldowns(player);
         if (boneCooldownManager != null) boneCooldownManager.resetPlayer(player);
         if (bloodBossBarManager != null) bloodBossBarManager.resetPlayer(player);
         if (nightAbilityListener != null) nightAbilityListener.resetCooldowns(player);

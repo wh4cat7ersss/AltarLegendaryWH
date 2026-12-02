@@ -1,6 +1,5 @@
 package dev.whersss.altarLegendaryWH.weapons.crazyslots.managers;
 
-import dev.whersss.altarLegendaryWH.weapons.relics.AltarRelic;
 import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
 import dev.whersss.altarLegendaryWH.utils.TextUtils;
 import dev.whersss.altarLegendaryWH.utils.WeaponFactory;
@@ -381,7 +380,12 @@ public class CrazySlotsManager {
             case "vulcans_crossbow", "vulcan", "vulcan_crossbow" -> WeaponFactory.getVulcanCrossbow();
             case "windweaver", "wind_weaver" -> WeaponFactory.getWindWeaver();
             case "wither_blade", "witherblade" -> WeaponFactory.getWitherBlade();
-            default -> AltarRelic.byId(id) == null ? null : AltarRelic.byId(id).create();
+            case "wand_of_illusion" -> WeaponFactory.getWandOfIllusion();
+            case "echo" -> WeaponFactory.getEcho();
+            case "eclipse" -> WeaponFactory.getEclipse();
+            case "striker" -> WeaponFactory.getStriker();
+            case "nuke_remote" -> WeaponFactory.getNukeRemote();
+            default -> null;
         };
     }
 
