@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/netherite_axe"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "custom/frostsideways"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "weapons/paladinaxe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "altar:base/netherite_axe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9999
+      },
+      "model": "custom/amethyst_axe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10000
+      },
+      "model": "altar:base/netherite_axe"
+    }
+  ]
+}

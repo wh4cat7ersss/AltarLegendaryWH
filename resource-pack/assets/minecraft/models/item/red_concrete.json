@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/red_concrete",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "custom/red_beam"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "altar:base/red_concrete"
+    }
+  ]
+}

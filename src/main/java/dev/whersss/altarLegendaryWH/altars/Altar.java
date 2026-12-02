@@ -58,18 +58,19 @@ public class Altar {
 
     public void spawnEntities() {
         removeHolograms();
-
-        if (location == null || location.getWorld() == null) return;
-        FileConfiguration config = plugin.getAltarsConfig();
-        Display.Billboard billboard = Display.Billboard.valueOf(config.getString("settings.display.billboard", "VERTICAL"));
+        if (!canRender()) return;
+        Display.Billboard billboard = billboard();
         NamespacedKey tagKey = new NamespacedKey(plugin, "altar_entity");
 
         if (blockDisplayId == null || Bukkit.getEntity(blockDisplayId) == null) {
             Location blockLoc = location.clone().add(0, 0.001, 0);
             BlockDisplay blockDisplay = location.getWorld().spawn(blockLoc, BlockDisplay.class, (display) -> {
+                display.setPersistent(false);
                 display.getPersistentDataContainer().set(tagKey, PersistentDataType.BYTE, (byte) 1);
             });
-            blockDisplay.setBlock(Bukkit.createBlockData(Material.STRUCTURE_BLOCK));
+            var pedestal = (org.bukkit.block.data.type.StructureBlock) Bukkit.createBlockData(Material.STRUCTURE_BLOCK);
+            pedestal.setMode(org.bukkit.block.data.type.StructureBlock.Mode.LOAD);
+            blockDisplay.setBlock(pedestal);
             this.blockDisplayId = blockDisplay.getUniqueId();
         }
 
@@ -85,17 +86,13 @@ public class Altar {
                 getOffset("item", "y", 1.5),
                 getOffset("item", "z", 0.5));
 
-        org.bukkit.entity.Item droppedItem = location.getWorld().spawn(itemLoc, org.bukkit.entity.Item.class, (item) -> {
-            item.setItemStack(resultItem.clone());
-            item.setPickupDelay(Integer.MAX_VALUE);
-            item.setCanMobPickup(false);
-            item.setGravity(false);
-            item.setInvulnerable(true);
-            item.setUnlimitedLifetime(true);
-            item.setVelocity(new org.bukkit.util.Vector(0, 0, 0));
-            item.getPersistentDataContainer().set(tagKey, PersistentDataType.BYTE, (byte) 1);
+        ItemDisplay weapon = location.getWorld().spawn(itemLoc, ItemDisplay.class, display -> {
+            display.setPersistent(false);
+            display.getPersistentDataContainer().set(tagKey, PersistentDataType.BYTE, (byte) 1);
+            display.setItemStack(resultItem.clone());
+            applyScale(display, "item");
         });
-        this.itemEntityId = droppedItem.getUniqueId();
+        itemEntityId = weapon.getUniqueId();
 
         Location titleLoc = location.clone().add(
                 getOffset("title", "x", 0.5),
@@ -103,6 +100,7 @@ public class Altar {
                 getOffset("title", "z", 0.5));
 
         TextDisplay titleDisplay = location.getWorld().spawn(titleLoc, TextDisplay.class, (display) -> {
+            display.setPersistent(false);
             display.getPersistentDataContainer().set(tagKey, PersistentDataType.BYTE, (byte) 1);
         });
         titleDisplay.setBillboard(billboard);
@@ -132,60 +130,49 @@ public class Altar {
                 trans.getTranslation(),
                 rot,
                 trans.getScale(),
-                trans.getLeftRotation()
+                trans.getRightRotation()
         ));
     }
 
     public void updateRecipeDisplay() {
-        if (recipeEntityId != null) {
-            org.bukkit.entity.Entity e = Bukkit.getEntity(recipeEntityId);
-            if (e != null) e.remove();
-            recipeEntityId = null;
-        }
-        if (location == null || location.getWorld() == null || (isCrafted && maxUses != -1 && currentUses <= 0)) return;
-
+        if (!canRender() || (isCrafted && maxUses != -1 && currentUses <= 0)) return;
         long cd = getCooldownRemaining();
         if (recipe.isEmpty() && cd == 0) return;
 
-        FileConfiguration config = plugin.getAltarsConfig();
-        Display.Billboard billboard = Display.Billboard.valueOf(config.getString("settings.display.billboard", "VERTICAL"));
-        NamespacedKey tagKey = new NamespacedKey(plugin, "altar_entity");
-
-        Location recipeLoc = location.clone().add(
-                getOffset("recipe", "x", 0.5),
-                getOffset("recipe", "y", 3.5),
-                getOffset("recipe", "z", 0.5));
-
-        TextDisplay recipeDisplay = location.getWorld().spawn(recipeLoc, TextDisplay.class, (display) -> {
-            display.getPersistentDataContainer().set(tagKey, PersistentDataType.BYTE, (byte) 1);
-        });
-        recipeDisplay.setBillboard(billboard);
-        recipeDisplay.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
-        recipeDisplay.setShadowed(true);
-
+        TextDisplay recipeDisplay = recipeEntityId == null ? null : (TextDisplay) Bukkit.getEntity(recipeEntityId);
+        if (recipeDisplay == null) {
+            Location pos = visualLocation("recipe", 3.5);
+            recipeDisplay = pos.getWorld().spawn(pos, TextDisplay.class, display -> {
+                display.setPersistent(false);
+                display.getPersistentDataContainer().set(new NamespacedKey(plugin, "altar_entity"), PersistentDataType.BYTE, (byte) 1);
+                display.setBillboard(billboard());
+                display.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+                display.setShadowed(true);
+                applyScale(display, "recipe");
+            });
+            recipeEntityId = recipeDisplay.getUniqueId();
+        }
         if (cd > 0) {
             recipeDisplay.text(plugin.getAltarLanguageManager().component("altar.cooldown", "seconds", String.valueOf(cd)));
         } else {
-            net.kyori.adventure.text.TextComponent.Builder builder = Component.text();
+            Component lines = Component.empty();
             for (int i = 0; i < recipe.size(); i++) {
                 ItemStack req = recipe.get(i);
-                builder.append(plugin.getAltarLanguageManager().component("altar.recipe_amount",
+                lines = lines.append(plugin.getAltarLanguageManager().component("altar.recipe_amount",
                                 "amount", String.valueOf(req.getAmount())))
                         .append(getItemDisplayName(req));
-                if (i < recipe.size() - 1) builder.append(Component.newline());
+                if (i < recipe.size() - 1) lines = lines.append(Component.newline());
             }
-            recipeDisplay.text(builder.build());
+            recipeDisplay.text(lines);
         }
 
-        applyScale(recipeDisplay, "recipe");
-        this.recipeEntityId = recipeDisplay.getUniqueId();
     }
 
     public long getCooldownRemaining() {
         if (lastUsedTime == 0) return 0;
         long end = lastUsedTime + (cooldownSeconds * 1000L);
         long now = System.currentTimeMillis();
-        return Math.max(0, (end - now) / 1000L);
+        return Math.max(0, (end - now + 999L) / 1000L);
     }
 
     public static Component getItemDisplayName(ItemStack item) {
@@ -194,7 +181,7 @@ public class Altar {
             if (item.getItemMeta().hasDisplayName()) return item.getItemMeta().displayName();
             if (item.getItemMeta() instanceof SkullMeta skullMeta && skullMeta.hasOwner()) {
                 String ownerName = skullMeta.getOwningPlayer() != null ? skullMeta.getOwningPlayer().getName() : "Player";
-                return Component.text("Голова " + (ownerName != null ? ownerName : "Player"));
+                return Component.translatable("block.minecraft.player_head.named", Component.text(ownerName != null ? ownerName : "Player"));
             }
         }
         return Component.translatable(item.getType().translationKey());
@@ -262,16 +249,39 @@ public class Altar {
         titleEntityId = null;
         recipeEntityId = null;
 
-        if (location != null && location.getWorld() != null) {
-            NamespacedKey tagKey = new NamespacedKey(plugin, "altar_entity");
-            location.getWorld().getNearbyEntities(location, 2.0, 4.0, 2.0).forEach(e -> {
-                if (e.getPersistentDataContainer().has(tagKey, PersistentDataType.BYTE)) {
-                    if (!(e instanceof BlockDisplay)) {
-                        e.remove();
-                    }
-                }
-            });
+    }
+
+    private Display.Billboard billboard() {
+        try {
+            return Display.Billboard.valueOf(plugin.getAltarsConfig().getString("settings.display.billboard", "VERTICAL").toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            return Display.Billboard.VERTICAL;
         }
+    }
+
+    private Location visualLocation(String type, double y) {
+        return location.clone().add(getOffset(type, "x", 0.5), getOffset(type, "y", y), getOffset(type, "z", 0.5));
+    }
+
+    private boolean loaded(Location pos) {
+        return pos.isChunkLoaded() && pos.getChunk().isEntitiesLoaded();
+    }
+
+    public boolean canRender() {
+        return location.isWorldLoaded() && loaded(location) && loaded(visualLocation("item", 1.5))
+                && loaded(visualLocation("title", 3.2)) && loaded(visualLocation("recipe", 3.5));
+    }
+
+    public boolean needsVisuals(boolean cooling) {
+        if (blockDisplayId == null || Bukkit.getEntity(blockDisplayId) == null) return true;
+        if (resultItem == null || (isCrafted && maxUses != -1 && currentUses <= 0)) return false;
+        if (!cooling && (itemEntityId == null || Bukkit.getEntity(itemEntityId) == null
+                || titleEntityId == null || Bukkit.getEntity(titleEntityId) == null)) return true;
+        return (cooling || !recipe.isEmpty()) && (recipeEntityId == null || Bukkit.getEntity(recipeEntityId) == null);
+    }
+
+    public boolean hasTrackedVisuals() {
+        return blockDisplayId != null || titleEntityId != null || itemEntityId != null || recipeEntityId != null;
     }
 
     public int getId() { return id; }
@@ -280,7 +290,10 @@ public class Altar {
     public ItemStack getResultItem() { return resultItem; }
     public void setResultItem(ItemStack resultItem) { this.resultItem = resultItem; this.isCrafted = false; }
     public List<ItemStack> getRecipe() { return recipe; }
-    public void setRecipe(List<ItemStack> recipe) { this.recipe = (recipe != null) ? recipe : new ArrayList<>(); }
+    public void setRecipe(List<ItemStack> recipe) { this.recipe = new ArrayList<>();
+        if (recipe != null) for (Object entry : recipe) {
+            if (entry instanceof ItemStack stack && !stack.getType().isAir() && stack.getAmount() > 0) this.recipe.add(stack.clone());
+        } }
     public void addRecipeItem(ItemStack item) { this.recipe.add(item); }
     public boolean isCrafted() { return isCrafted; }
     public void setCrafted(boolean crafted) { this.isCrafted = crafted; }

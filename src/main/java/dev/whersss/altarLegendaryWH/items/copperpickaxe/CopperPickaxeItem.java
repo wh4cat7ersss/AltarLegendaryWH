@@ -38,6 +38,7 @@ public class CopperPickaxeItem {
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return item;
 
+        meta.setItemModel(new NamespacedKey("altar", "copper_pickaxe"));
         Component name = MM.deserialize("<!italic><!bold><gradient:#E77C56:#8A4B26>"
                 + tr("Медная Кирка", "ᴄᴏᴘᴘᴇʀ ᴘɪᴄᴋᴀxᴇ") + "</gradient>");
         meta.displayName(TextUtils.shadow(name).decoration(TextDecoration.BOLD, false));

@@ -1,0 +1,86 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/clay_ball"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "custom/warden_heart"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "custom/dragon_heart"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "custom/vulcans_skull"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "weapons/crazy_slots"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "custom/white_beam"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "custom/black_cubes"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "custom/slashing"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "custom/massive_axe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "custom/withered_ability"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "custom/clock"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "custom/ticks"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "custom/plague_roots"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "altar:base/clay_ball"
+    }
+  ]
+}

@@ -55,11 +55,11 @@ public class AltarHelpDialog {
 
                         §e§l1. Алтари Спавна (/al altar):§r
                         §7• §f/al altar give <игрок> §7— выдать предмет спавна алтаря
-                        §7• §f/al altar create <id> <имя> §7— создать новый алтарь на месте
-                        §7• §f/al altar set <id> recipe §7— настроить рецепт крафта
-                        §7• §f/al altar set <id> result §7— задать награду (легендарку)
-                        §7• §f/al altar set <id> cooldown <сек> §7— задать время отката
-                        §7• §f/al altar save §7— сохранить все алтари в altars.yml
+                        §7• §f/al altar create §7— создать новый алтарь на месте
+                        §7• §f/al altar set item <id> §7— задай награду из основной руки
+                        §7• §f/al altar set recipe <id> §7— добавь ингредиент из руки
+                        §7• §f/al altar set cooldown <id> <сек> §7— задать время отката
+                        §7• §f/al altar save <id> <имя> §7— сохранить шаблон
                         §7• При готовности алтаря проигрывается звук рога на весь сервер!
 
                         §e§l2. Легендарные Оружия (/al):§r
@@ -92,11 +92,11 @@ public class AltarHelpDialog {
 
                         §e§l1. Spawn Altars (/al altar):§r
                         §7• §f/al altar give <player> §7— give the altar placer item
-                        §7• §f/al altar create <id> <name> §7— create a new altar at your spot
-                        §7• §f/al altar set <id> recipe §7— configure the craft recipe
-                        §7• §f/al altar set <id> result §7— set reward legendary item
-                        §7• §f/al altar set <id> cooldown <sec> §7— set altar cooldown
-                        §7• §f/al altar save §7— save all altars to altars.yml
+                        §7• §f/al altar create §7— create a new altar at your spot
+                        §7• §f/al altar set item <id> §7— hold and set the reward first
+                        §7• §f/al altar set recipe <id> §7— hold and add each ingredient
+                        §7• §f/al altar set cooldown <id> <sec> §7— set altar cooldown
+                        §7• §f/al altar save <id> <name> §7— save a reusable template
                         §7• When an altar is ready, a server-wide goat horn sound is broadcast!
 
                         §e§l2. Legendary Weapons (/al):§r
@@ -179,15 +179,15 @@ public class AltarHelpDialog {
         }
     }
 
-    public static void sendChatFallback(Player player, boolean ru) {
+    public static void sendChatFallback(org.bukkit.command.CommandSender player, boolean ru) {
         if (ru) {
             TextUtils.sendMessage(player, TextUtils.legacy("""
                     §6§l================== [AltarLegendaryWH — Обучение] ==================§r
                     §e1. Алтари Спавна (/al altar):
                     §7• §f/al altar give <игрок> §7— выдать спавнер алтаря
-                    §7• §f/al altar create <id> <имя> §7— создать алтарь
-                    §7• §f/al altar set <id> recipe|result|cooldown §7— настройка
-                    §7• §f/al altar save §7— сохранить настройки в altars.yml
+                    §7• §f/al altar create §7— создать алтарь
+                    §7• §f/al altar set item <id> §7— задай награду из руки
+                    §7• §f/al altar set recipe <id> §7— добавь ингредиент из руки
                     §e2. Легендарные Оружия:
                     §7• §f/al show weapons §7— интерактивное меню оружий
                     §7• §f/al show items §7— меню ядер, сердец и медной брони
@@ -207,9 +207,9 @@ public class AltarHelpDialog {
                     §6§l================ [AltarLegendaryWH — Tutorial] ================§r
                     §e1. Spawn Altars (/al altar):
                     §7• §f/al altar give <player> §7— give altar placer item
-                    §7• §f/al altar create <id> <name> §7— create altar
-                    §7• §f/al altar set <id> recipe|result|cooldown §7— configure altar
-                    §7• §f/al altar save §7— save altars to altars.yml
+                    §7• §f/al altar create §7— create altar
+                    §7• §f/al altar set item <id> §7— hold and set the reward first
+                    §7• §f/al altar set recipe <id> §7— hold and add each ingredient
                     §e2. Legendary Weapons:
                     §7• §f/al show weapons §7— interactive weapon menu
                     §7• §f/al show items §7— items, cores, and armor menu

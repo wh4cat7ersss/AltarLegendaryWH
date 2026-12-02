@@ -41,6 +41,12 @@ public class CrazySlotsListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent event) {
+        if (event.getClickedBlock() != null && event.getAction() == Action.RIGHT_CLICK_BLOCK
+                && event.getClickedBlock().getType().name().endsWith("_SHELF")
+                && manager.isTransformedItem(event.getItem())) {
+            event.setCancelled(true);
+            return;
+        }
         if (event.getHand() != EquipmentSlot.HAND) return;
 
         Action action = event.getAction();
@@ -317,6 +323,7 @@ public class CrazySlotsListener implements Listener {
     private boolean isExternalContainer(Inventory inventory) {
         if (inventory == null) return false;
         InventoryHolder holder = inventory.getHolder();
+        if (inventory.getType() == InventoryType.ENDER_CHEST) return true;
         if (holder instanceof Player) return false;
 
         InventoryType type = inventory.getType();
@@ -346,6 +353,41 @@ public class CrazySlotsListener implements Listener {
                 }
             }
         }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onHopperMove(org.bukkit.event.inventory.InventoryMoveItemEvent event) {
+        ItemStack item = event.getItem();
+        if (!manager.isTransformedItem(item)) return;
+        // Changing the item on InventoryMoveItemEvent can leave the source stack intact.
+        // Leave the actual container contents to the normal inventory-open recovery.
+        event.setCancelled(true);
+    }
+
+    private void recoverInventory(Inventory inventory) {
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            ItemStack recovered = manager.recoverExpired(item);
+            if (recovered != item) inventory.setItem(slot, recovered);
+        }
+    }
+
+    @EventHandler
+    public void onJoin(org.bukkit.event.player.PlayerJoinEvent event) {
+        recoverInventory(event.getPlayer().getInventory());
+        recoverInventory(event.getPlayer().getEnderChest());
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onOpen(org.bukkit.event.inventory.InventoryOpenEvent event) {
+        recoverInventory(event.getInventory());
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPickup(org.bukkit.event.entity.EntityPickupItemEvent event) {
+        ItemStack item = event.getItem().getItemStack();
+        ItemStack recovered = manager.recoverExpired(item);
+        if (recovered != item) event.getItem().setItemStack(recovered);
     }
 
     private boolean isBundle(ItemStack item) {

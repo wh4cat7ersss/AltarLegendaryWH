@@ -246,3 +246,23 @@ crazy-slots:
     - "vulcans_crossbow"
     - "windweaver"
     - "wither_blade"
+
+# Cooldowns are in seconds. Impacts damage entities and preserve terrain.
+wand-of-illusion:
+  transform: {cooldown: 2}
+  power: {cooldown: 15}
+echo:
+  blast: {cooldown: 40}
+  shriek: {cooldown: 60}
+eclipse:
+  inferno: {cooldown: 30}
+  leap: {cooldown: 30}
+  stars: {cooldown: 30}
+  shadows: {cooldown: 30}
+striker:
+  stab: {cooldown: 60}
+  orbital: {cooldown: 120}
+nuke-remote:
+  cooldown: 600
+  countdown: 30
+  radius: 100

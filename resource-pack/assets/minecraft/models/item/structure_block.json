@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/structure_block",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 0
+      },
+      "model": "block/structure_block_load"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "altar:base/structure_block"
+    }
+  ]
+}

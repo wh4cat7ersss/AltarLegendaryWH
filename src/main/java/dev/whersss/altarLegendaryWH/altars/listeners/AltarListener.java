@@ -59,6 +59,7 @@ public class AltarListener implements Listener {
                 .has(plugin.getAltarManager().getAltarKey(), PersistentDataType.BYTE)) return;
 
         Bukkit.getScheduler().runTask(plugin, () -> {
+            if (event.isCancelled() || event.getBlockPlaced().getType() != Material.STRUCTURE_BLOCK) return;
             event.getBlockPlaced().setType(Material.BARRIER, false);
             Altar altar = plugin.getAltarManager().createAltar(event.getBlockPlaced().getLocation());
             altar.spawnEntities();
@@ -101,27 +102,45 @@ public class AltarListener implements Listener {
         processCraft(player, altar);
     }
 
+    @EventHandler
+    public void onWorldLoad(org.bukkit.event.world.WorldLoadEvent event) {
+        plugin.getAltarManager().loadAltars();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onWorldUnload(org.bukkit.event.world.WorldUnloadEvent event) {
+        plugin.getAltarManager().unloadWorld(event.getWorld());
+    }
+
+    @EventHandler
+    public void onJoin(org.bukkit.event.player.PlayerJoinEvent event) {
+        plugin.discoverRecipes(event.getPlayer());
+    }
+
     private void processCraft(Player player, Altar altar) {
         List<ItemStack> recipe = altar.getRecipe();
         if (recipe.isEmpty()) return;
 
         List<Component> missingLines = new ArrayList<>();
 
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int i = 0; i < contents.length; i++) {
+            if (contents[i] != null) contents[i] = contents[i].clone();
+        }
         for (ItemStack required : recipe) {
             int needed = required.getAmount();
-            int available = 0;
-
-            for (ItemStack invItem : player.getInventory().getContents()) {
-                if (invItem != null && matchesRequirement(invItem, required)) {
-                    available += invItem.getAmount();
-                }
+            for (int i = 0; i < contents.length && needed > 0; i++) {
+                ItemStack stack = contents[i];
+                if (stack == null || !matchesRequirement(stack, required)) continue;
+                int used = Math.min(needed, stack.getAmount());
+                needed -= used;
+                stack.setAmount(stack.getAmount() - used);
+                if (stack.getAmount() == 0) contents[i] = null;
             }
-
-            if (available < needed) {
+            if (needed > 0) {
                 missingLines.add(plugin.getAltarLanguageManager().component("craft.missing_prefix")
                         .append(Altar.getItemDisplayName(required))
-                        .append(plugin.getAltarLanguageManager().component("craft.missing_suffix",
-                                "amount", String.valueOf(needed - available))));
+                        .append(plugin.getAltarLanguageManager().component("craft.missing_suffix", "amount", String.valueOf(needed))));
             }
         }
 
@@ -131,23 +150,7 @@ public class AltarListener implements Listener {
             return;
         }
 
-        for (ItemStack required : recipe) {
-            int toRemove = required.getAmount();
-            ItemStack[] contents = player.getInventory().getContents();
-            for (int slot = 0; slot < contents.length; slot++) {
-                if (contents[slot] == null || !matchesRequirement(contents[slot], required)) continue;
-
-                int amount = contents[slot].getAmount();
-                if (amount > toRemove) {
-                    contents[slot].setAmount(amount - toRemove);
-                    break;
-                }
-
-                toRemove -= amount;
-                contents[slot] = null;
-            }
-            player.getInventory().setContents(contents);
-        }
+        player.getInventory().setContents(contents);
 
         ItemStack craftedResult = altar.getResultItem().clone();
         Location location = altar.getLocation().clone().add(0.5, 1.0, 0.5);
@@ -165,44 +168,41 @@ public class AltarListener implements Listener {
         if (altar.getCurrentUses() > 0 || altar.getMaxUses() == -1) altar.spawnEntities();
         plugin.getAltarManager().saveAltars();
 
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(craftedResult);
-            if (!leftover.isEmpty()) {
-                Location dropLocation = location.clone().add(0, 1.5, 0);
-                for (ItemStack dropItem : leftover.values()) {
-                    Item drop = dropLocation.getWorld().dropItem(dropLocation, dropItem);
-                    drop.setPickupDelay(0);
-                    drop.setVelocity(new org.bukkit.util.Vector(0, 0.1, 0));
-                }
+        HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(craftedResult);
+        if (!leftover.isEmpty()) {
+            Location dropLocation = location.clone().add(0, 1.5, 0);
+            for (ItemStack dropItem : leftover.values()) {
+                Item drop = dropLocation.getWorld().dropItem(dropLocation, dropItem);
+                drop.setPickupDelay(0);
+                drop.setVelocity(new org.bukkit.util.Vector(0, 0.1, 0));
             }
+        }
 
-            Component playerName = MiniMessage.miniMessage()
-                    .deserialize("<gradient:#FFAA00:#FFFFFF:#FFAA00>" + player.getName() + "</gradient>")
-                    .decoration(TextDecoration.ITALIC, false);
+        Component playerName = MiniMessage.miniMessage()
+                .deserialize("<gradient:#FFAA00:#FFFFFF:#FFAA00>" + player.getName() + "</gradient>")
+                .decoration(TextDecoration.ITALIC, false);
 
-            Component itemHoverComp = Component.text("[")
-                    .append(Altar.getItemDisplayName(craftedResult))
-                    .append(Component.text("]"))
-                    .color(NamedTextColor.GOLD)
-                    .hoverEvent(craftedResult.asHoverEvent());
+        Component itemHoverComp = Component.text("[")
+                .append(Altar.getItemDisplayName(craftedResult))
+                .append(Component.text("]"))
+                .color(NamedTextColor.GOLD)
+                .hoverEvent(craftedResult.asHoverEvent());
 
-            Component broadcastMessage = playerName
-                    .append(plugin.getAltarLanguageManager().component("craft.broadcast_prefix"))
-                    .append(itemHoverComp)
-                    .append(plugin.getAltarLanguageManager().component("craft.broadcast_suffix"));
+        Component broadcastMessage = playerName
+                .append(plugin.getAltarLanguageManager().component("craft.broadcast_prefix"))
+                .append(itemHoverComp)
+                .append(plugin.getAltarLanguageManager().component("craft.broadcast_suffix"));
 
-            Bukkit.broadcast(broadcastMessage);
+        Bukkit.broadcast(broadcastMessage);
 
-            try {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "adminshop addcraft " + player.getName());
-            } catch (Throwable ignored) {
-            }
+        if (Bukkit.getPluginCommand("adminshop") != null) {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "adminshop addcraft " + player.getName());
+        }
 
-            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                onlinePlayer.playSound(onlinePlayer.getLocation(),
-                        Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
-            }
-        }, 20L);
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            onlinePlayer.playSound(onlinePlayer.getLocation(),
+                    Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
+        }
     }
 
     private boolean matchesRequirement(ItemStack item, ItemStack requirement) {
@@ -245,7 +245,7 @@ public class AltarListener implements Listener {
             Component deathComponent = event.deathMessage();
             String deathCause = deathComponent != null ?
                     PlainTextComponentSerializer.plainText().serialize(deathComponent) :
-                    "Умер";
+                    plugin.tr("Умер", "Died");
 
             List<Component> lore = new ArrayList<>();
             lore.add(plugin.getAltarLanguageManager().component("head.lore_cause", "cause", deathCause));
@@ -257,7 +257,7 @@ public class AltarListener implements Listener {
         event.getDrops().add(head);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
         if (block.getType() != Material.BARRIER) return;

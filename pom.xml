@@ -6,7 +6,7 @@
 
     <groupId>dev.whersss</groupId>
     <artifactId>AltarLegendaryWH</artifactId>
-    <version>1.4.2</version>
+    <version>1.5.0</version>
     <packaging>jar</packaging>
 
     <name>AltarLegendaryWH</name>
@@ -15,7 +15,7 @@
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <paper.api.version>1.21.11-R0.1-SNAPSHOT</paper.api.version>
-        <minecraft.api.version>1.21</minecraft.api.version>
+        <minecraft.api.version>1.21.11</minecraft.api.version>
         <jar.suffix></jar.suffix>
     </properties>
 
@@ -27,7 +27,7 @@
             </activation>
             <properties>
                 <paper.api.version>1.21.11-R0.1-SNAPSHOT</paper.api.version>
-                <minecraft.api.version>1.21</minecraft.api.version>
+                <minecraft.api.version>1.21.11</minecraft.api.version>
                 <java.version>21</java.version>
                 <jar.suffix></jar.suffix>
             </properties>
@@ -36,7 +36,7 @@
             <id>1.21.11</id>
             <properties>
                 <paper.api.version>1.21.11-R0.1-SNAPSHOT</paper.api.version>
-                <minecraft.api.version>1.21</minecraft.api.version>
+                <minecraft.api.version>1.21.11</minecraft.api.version>
                 <java.version>21</java.version>
                 <jar.suffix>-1.21.11</jar.suffix>
             </properties>
@@ -45,7 +45,7 @@
             <id>1.21.11-java25</id>
             <properties>
                 <paper.api.version>1.21.11-R0.1-SNAPSHOT</paper.api.version>
-                <minecraft.api.version>1.21</minecraft.api.version>
+                <minecraft.api.version>1.21.11</minecraft.api.version>
                 <java.version>25</java.version>
                 <jar.suffix>-1.21.11-java25</jar.suffix>
             </properties>
@@ -82,32 +82,6 @@
                     <release>${java.version}</release>
                 </configuration>
             </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-shade-plugin</artifactId>
-                <version>3.6.0</version>
-                <executions>
-                    <execution>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>shade</goal>
-                        </goals>
-                        <configuration>
-                            <createDependencyReducedPom>false</createDependencyReducedPom>
-                            <filters>
-                                <filter>
-                                    <artifact>*:*</artifact>
-                                    <excludes>
-                                        <exclude>META-INF/*.SF</exclude>
-                                        <exclude>META-INF/*.DSA</exclude>
-                                        <exclude>META-INF/*.RSA</exclude>
-                                    </excludes>
-                                </filter>
-                            </filters>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
         </plugins>
         <resources>
             <resource>
@@ -122,14 +96,6 @@
             <id>papermc-repo</id>
             <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
-        <repository>
-            <id>spigot-repo</id>
-            <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
-        </repository>
-        <repository>
-            <id>enginehub-repo</id>
-            <url>https://maven.enginehub.org/repo/</url>
-        </repository>
     </repositories>
 
     <dependencies>
@@ -141,38 +107,5 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- WorldGuard soft dependency -->
-        <dependency>
-            <groupId>com.sk89q.worldguard</groupId>
-            <artifactId>worldguard-bukkit</artifactId>
-            <version>7.0.9</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <!-- Shaded Kyori Adventure dependencies for Spigot compatibility -->
-        <dependency>
-            <groupId>net.kyori</groupId>
-            <artifactId>adventure-api</artifactId>
-            <version>5.2.0</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>net.kyori</groupId>
-            <artifactId>adventure-text-minimessage</artifactId>
-            <version>5.2.0</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>net.kyori</groupId>
-            <artifactId>adventure-text-serializer-legacy</artifactId>
-            <version>5.2.0</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>net.kyori</groupId>
-            <artifactId>adventure-text-serializer-plain</artifactId>
-            <version>5.2.0</version>
-            <scope>compile</scope>
-        </dependency>
     </dependencies>
 </project>

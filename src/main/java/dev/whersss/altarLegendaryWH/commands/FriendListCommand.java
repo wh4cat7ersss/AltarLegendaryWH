@@ -24,18 +24,18 @@ public class FriendListCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player p)) {
-            sender.sendMessage(TextUtils.legacy("Только для игроков."));
+            sender.sendMessage(TextUtils.legacy(plugin.tr("Только для игроков.", "Players only.")));
             return true;
         }
 
         FriendManager fm = plugin.getFriendManager();
 
-        if (args.length == 0) {
-            p.sendMessage(TextUtils.legacy("§eПомощь по друзьям:"));
-            p.sendMessage(TextUtils.legacy("§f/" + label + " <ник> §7- Добавить/удалить друга"));
-            p.sendMessage(TextUtils.legacy("§f/" + label + " add <ник> §7- Добавить друга (макс 2)"));
-            p.sendMessage(TextUtils.legacy("§f/" + label + " remove <ник> §7- Удалить друга"));
-            p.sendMessage(TextUtils.legacy("§f/" + label + " list §7- Список друзей"));
+        if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
+            p.sendMessage(TextUtils.legacy(plugin.tr("§eПомощь по друзьям:", "§eTrusted players")));
+            p.sendMessage(TextUtils.legacy("§f/" + label + plugin.tr(" <ник> §7- Добавить/удалить друга", " <player> §7- Toggle trust")));
+            p.sendMessage(TextUtils.legacy("§f/" + label + plugin.tr(" add <ник> §7- Добавить друга (макс 2)", " add <player> §7- Trust a player (up to 2)")));
+            p.sendMessage(TextUtils.legacy("§f/" + label + plugin.tr(" remove <ник> §7- Удалить друга", " remove <player> §7- Remove trust")));
+            p.sendMessage(TextUtils.legacy("§f/" + label + plugin.tr(" list §7- Список друзей", " list §7- List trusted players")));
             return true;
         }
 
@@ -45,25 +45,25 @@ public class FriendListCommand implements CommandExecutor {
                 OfflinePlayer offline = Bukkit.getOfflinePlayer(args[0]);
                 if (fm.isFriend(p.getUniqueId(), offline.getUniqueId())) {
                     fm.removeFriend(p.getUniqueId(), offline.getUniqueId());
-                    p.sendMessage(TextUtils.legacy("§aИгрок §e" + offline.getName() + " §aудален из френдлиста."));
+                    p.sendMessage(TextUtils.legacy(plugin.tr("§aИгрок §e", "§aPlayer §e") + offline.getName() + plugin.tr(" §aудален из френдлиста.", " §awas removed from your trust list.")));
                     return true;
                 }
-                p.sendMessage(TextUtils.legacy("§cИгрок не найден (он должен быть онлайн для добавления)."));
+                p.sendMessage(TextUtils.legacy(plugin.tr("§cИгрок не найден (он должен быть онлайн для добавления).", "§cThat player must be online to be added.")));
                 return true;
             }
             if (targetAdd.equals(p)) {
-                p.sendMessage(TextUtils.legacy("§cВы не можете добавить самого себя."));
+                p.sendMessage(TextUtils.legacy(plugin.tr("§cВы не можете добавить самого себя.", "§cYou cannot add yourself.")));
                 return true;
             }
             if (fm.isFriend(p.getUniqueId(), targetAdd.getUniqueId())) {
                 fm.removeFriend(p.getUniqueId(), targetAdd.getUniqueId());
-                p.sendMessage(TextUtils.legacy("§aИгрок §e" + targetAdd.getName() + " §aудален из френдлиста."));
+                p.sendMessage(TextUtils.legacy(plugin.tr("§aИгрок §e", "§aPlayer §e") + targetAdd.getName() + plugin.tr(" §aудален из френдлиста.", " §awas removed from your trust list.")));
                 return true;
             }
             if (fm.addFriend(p.getUniqueId(), targetAdd.getUniqueId())) {
-                p.sendMessage(TextUtils.legacy("§aВы добавили §e" + targetAdd.getName() + " §aв френдлист! Легендарные оружия его больше не заденут."));
+                p.sendMessage(TextUtils.legacy(plugin.tr("§aВы добавили §e", "§aYou added §e") + targetAdd.getName() + plugin.tr(" §aв френдлист! Легендарные оружия его больше не заденут.", " §ato your trust list. Your legendary abilities will spare them.")));
             } else {
-                p.sendMessage(TextUtils.legacy("§cУ вас уже максимум друзей (2/2). Удалите кого-то сначала."));
+                p.sendMessage(TextUtils.legacy(plugin.tr("§cУ вас уже максимум друзей (2/2). Удалите кого-то сначала.", "§cYour trust list is full (2/2). Remove a player first.")));
             }
             return true;
         }
@@ -71,52 +71,52 @@ public class FriendListCommand implements CommandExecutor {
         switch (args[0].toLowerCase()) {
             case "add":
                 if (args.length < 2) {
-                    p.sendMessage(TextUtils.legacy("§cУкажите ник игрока."));
+                    p.sendMessage(TextUtils.legacy(plugin.tr("§cУкажите ник игрока.", "§cEnter a player name.")));
                     return true;
                 }
                 Player targetAdd = Bukkit.getPlayer(args[1]);
                 if (targetAdd == null) {
-                    p.sendMessage(TextUtils.legacy("§cИгрок не найден (он должен быть онлайн)."));
+                    p.sendMessage(TextUtils.legacy(plugin.tr("§cИгрок не найден (он должен быть онлайн).", "§cThat player is offline.")));
                     return true;
                 }
                 if (targetAdd.equals(p)) {
-                    p.sendMessage(TextUtils.legacy("§cВы не можете добавить самого себя."));
+                    p.sendMessage(TextUtils.legacy(plugin.tr("§cВы не можете добавить самого себя.", "§cYou cannot add yourself.")));
                     return true;
                 }
 
                 if (fm.isFriend(p.getUniqueId(), targetAdd.getUniqueId())) {
-                    p.sendMessage(TextUtils.legacy("§cЭтот игрок уже в вашем френдлисте."));
+                    p.sendMessage(TextUtils.legacy(plugin.tr("§cЭтот игрок уже в вашем френдлисте.", "§cYou already trust that player.")));
                     return true;
                 }
 
                 if (fm.addFriend(p.getUniqueId(), targetAdd.getUniqueId())) {
-                    p.sendMessage(TextUtils.legacy("§aВы добавили §e" + targetAdd.getName() + " §aв френдлист! Легендарные оружия его больше не заденут."));
+                    p.sendMessage(TextUtils.legacy(plugin.tr("§aВы добавили §e", "§aYou added §e") + targetAdd.getName() + plugin.tr(" §aв френдлист! Легендарные оружия его больше не заденут.", " §ato your trust list. Your legendary abilities will spare them.")));
                 } else {
-                    p.sendMessage(TextUtils.legacy("§cУ вас уже максимум друзей (2/2). Удалите кого-то сначала."));
+                    p.sendMessage(TextUtils.legacy(plugin.tr("§cУ вас уже максимум друзей (2/2). Удалите кого-то сначала.", "§cYour trust list is full (2/2). Remove a player first.")));
                 }
                 break;
 
             case "remove":
                 if (args.length < 2) {
-                    p.sendMessage(TextUtils.legacy("§cУкажите ник игрока."));
+                    p.sendMessage(TextUtils.legacy(plugin.tr("§cУкажите ник игрока.", "§cEnter a player name.")));
                     return true;
                 }
                 OfflinePlayer targetRemove = Bukkit.getOfflinePlayer(args[1]);
                 if (!fm.isFriend(p.getUniqueId(), targetRemove.getUniqueId())) {
-                    p.sendMessage(TextUtils.legacy("§cЭтого игрока нет в вашем френдлисте."));
+                    p.sendMessage(TextUtils.legacy(plugin.tr("§cЭтого игрока нет в вашем френдлисте.", "§cThat player is not on your trust list.")));
                     return true;
                 }
                 fm.removeFriend(p.getUniqueId(), targetRemove.getUniqueId());
-                p.sendMessage(TextUtils.legacy("§aИгрок §e" + targetRemove.getName() + " §aудален из френдлиста."));
+                p.sendMessage(TextUtils.legacy(plugin.tr("§aИгрок §e", "§aPlayer §e") + targetRemove.getName() + plugin.tr(" §aудален из френдлиста.", " §awas removed from your trust list.")));
                 break;
 
             case "list":
                 Set<UUID> friends = fm.getFriends(p.getUniqueId());
                 if (friends.isEmpty()) {
-                    p.sendMessage(TextUtils.legacy("§cВаш френдлист пуст."));
+                    p.sendMessage(TextUtils.legacy(plugin.tr("§cВаш френдлист пуст.", "§cYour trust list is empty.")));
                     return true;
                 }
-                p.sendMessage(TextUtils.legacy("§aВаши друзья:"));
+                p.sendMessage(TextUtils.legacy(plugin.tr("§aВаши друзья:", "§aTrusted players")));
                 for (UUID uuid : friends) {
                     OfflinePlayer op = Bukkit.getOfflinePlayer(uuid);
                     p.sendMessage(TextUtils.legacy("§f- §e" + op.getName()));
@@ -124,7 +124,7 @@ public class FriendListCommand implements CommandExecutor {
                 break;
 
             default:
-                p.sendMessage(TextUtils.legacy("§cНеизвестный аргумент. Пишите /friendlist"));
+                p.sendMessage(TextUtils.legacy(plugin.tr("§cНеизвестный аргумент. Пишите /friendlist", "§cUnknown argument. Use /friendlist.")));
                 break;
         }
         return true;

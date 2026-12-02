@@ -1,0 +1,42 @@
+{
+  "model": {
+    "on_false": {
+      "model": "weapons/striker/striker",
+      "type": "model"
+    },
+    "on_true": {
+      "entries": [
+        {
+          "model": {
+            "model": "weapons/striker/pulling_1",
+            "type": "model"
+          },
+          "threshold": 0
+        },
+        {
+          "model": {
+            "model": "weapons/striker/pulling_2",
+            "type": "model"
+          },
+          "threshold": 0.45
+        },
+        {
+          "model": {
+            "model": "weapons/striker/pulling_3",
+            "type": "model"
+          },
+          "threshold": 0.75
+        }
+      ],
+      "fallback": {
+        "model": "weapons/striker/striker",
+        "type": "model"
+      },
+      "property": "use_duration",
+      "scale": 0.05,
+      "type": "range_dispatch"
+    },
+    "property": "using_item",
+    "type": "condition"
+  }
+}

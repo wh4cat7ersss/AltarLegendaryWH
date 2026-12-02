@@ -1,0 +1,188 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/netherite_sword"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "weapons/boneblade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "weapons/illusionwand"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "weapons/bloodlust"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "weapons/frostscythe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "weapons/nightpiercer"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "weapons/hyperion"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "weapons/pureblade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "weapons/earthgauntlet"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "weapons/witheredbone"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "weapons/shadowblade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "weapons/cutlass"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "weapons/windweaver"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "weapons/echo"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "weapons/eclipse"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "weapons/tidebreaker"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "weapons/dragonrend"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "weapons/ancientblade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "weapons/withersymbiote"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "altar:base/netherite_sword"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3000
+      },
+      "model": "weapons/boneblade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3001
+      },
+      "model": "weapons/bloodlust"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3002
+      },
+      "model": "weapons/cutlass"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3003
+      },
+      "model": "weapons/witheredbone"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3004
+      },
+      "model": "weapons/earthgauntlet"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3005
+      },
+      "model": "weapons/hyperion"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3006
+      },
+      "model": "weapons/windweaver"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3007
+      },
+      "model": "weapons/shadowblade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3008
+      },
+      "model": "weapons/pureblade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3009
+      },
+      "model": "weapons/nightpiercer"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3010
+      },
+      "model": "altar:base/netherite_sword"
+    }
+  ]
+}

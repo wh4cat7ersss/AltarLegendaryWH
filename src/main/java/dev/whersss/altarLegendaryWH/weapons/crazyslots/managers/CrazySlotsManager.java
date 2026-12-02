@@ -1,5 +1,6 @@
 package dev.whersss.altarLegendaryWH.weapons.crazyslots.managers;
 
+import dev.whersss.altarLegendaryWH.weapons.relics.AltarRelic;
 import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
 import dev.whersss.altarLegendaryWH.utils.TextUtils;
 import dev.whersss.altarLegendaryWH.utils.WeaponFactory;
@@ -43,6 +44,7 @@ public class CrazySlotsManager {
     private final AltarLegendaryWH plugin;
     private final NamespacedKey uniqueKey;
     private final NamespacedKey crazySlotsKey;
+    private final NamespacedKey originalKey;
 
     private final Map<UUID, ItemStack> activeTransformations = new ConcurrentHashMap<>();
     private final Map<UUID, BukkitTask> activeTasks = new ConcurrentHashMap<>();
@@ -57,6 +59,7 @@ public class CrazySlotsManager {
     public CrazySlotsManager(AltarLegendaryWH plugin) {
         this.plugin = plugin;
         this.uniqueKey = new NamespacedKey(plugin, "crazyslots_unique_id");
+        this.originalKey = new NamespacedKey(plugin, "crazyslots_original");
         this.crazySlotsKey = new NamespacedKey(plugin, "crazyslots");
     }
 
@@ -102,6 +105,19 @@ public class CrazySlotsManager {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    public ItemStack recoverExpired(ItemStack item) {
+        UUID id = getTransformedInstanceId(item);
+        if (id == null || hasActiveTransformation(id)) return item;
+        byte[] bytes = item.getItemMeta().getPersistentDataContainer().get(originalKey, PersistentDataType.BYTE_ARRAY);
+        if (bytes != null) {
+            try {
+                ItemStack original = ItemStack.deserializeBytes(bytes);
+                if (isCrazySlots(original)) return original;
+            } catch (IllegalArgumentException ignored) { }
+        }
+        return WeaponFactory.getCrazySlots();
     }
 
     public UUID getInstanceIdForPlayer(UUID playerUUID) {
@@ -226,7 +242,7 @@ public class CrazySlotsManager {
     }
 
     public void startTransformation(Player player, ItemStack originalItem) {
-        if (isOnCooldown(player)) {
+        if (originalItem.getAmount() != 1 || isOnCooldown(player)) {
             return;
         }
 
@@ -255,6 +271,7 @@ public class CrazySlotsManager {
         ItemMeta meta = rolledWeapon.getItemMeta();
         if (meta != null) {
             meta.getPersistentDataContainer().set(uniqueKey, PersistentDataType.STRING, instanceId.toString());
+            meta.getPersistentDataContainer().set(originalKey, PersistentDataType.BYTE_ARRAY, originalItem.serializeAsBytes());
             rolledWeapon.setItemMeta(meta);
         }
 
@@ -274,7 +291,7 @@ public class CrazySlotsManager {
         int duration = plugin.getWeaponsConfig().getInt("crazy-slots.transform-duration", 30);
 
         // Transformation duration timer: reverts after 30 seconds, then cooldown starts with bossbar
-        // Also periodically checks if the player still has the weapon in inventory; if not, grants Crazy Slots
+        // Restore only the transformed physical item when it leaves the owner.
         BukkitTask task = new BukkitRunnable() {
             int elapsed = 0;
             final int maxDurationTicks = duration * 20;
@@ -364,7 +381,7 @@ public class CrazySlotsManager {
             case "vulcans_crossbow", "vulcan", "vulcan_crossbow" -> WeaponFactory.getVulcanCrossbow();
             case "windweaver", "wind_weaver" -> WeaponFactory.getWindWeaver();
             case "wither_blade", "witherblade" -> WeaponFactory.getWitherBlade();
-            default -> null;
+            default -> AltarRelic.byId(id) == null ? null : AltarRelic.byId(id).create();
         };
     }
 
@@ -484,21 +501,6 @@ public class CrazySlotsManager {
                     }
                 }
                 if (restored) break;
-            }
-        }
-
-        // 5. Fallback: if not found anywhere, give directly to owner player if online
-        if (!restored && playerUUID != null) {
-            Player owner = Bukkit.getPlayer(playerUUID);
-            if (owner != null && owner.isOnline()) {
-                Map<Integer, ItemStack> leftover = owner.getInventory().addItem(cleanOriginal.clone());
-                if (!leftover.isEmpty()) {
-                    for (ItemStack rem : leftover.values()) {
-                        owner.getWorld().dropItemNaturally(owner.getLocation(), rem);
-                    }
-                }
-                targetPlayer = owner;
-                restored = true;
             }
         }
 

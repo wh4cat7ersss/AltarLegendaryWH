@@ -111,6 +111,7 @@ public class AltarLegendaryWH extends JavaPlugin {
     private NamespacedKey knightfallTierKey;
     private PaladinsBattleAxeManager paladinsBattleAxeManager;
     private PaladinsBattleAxeListener paladinsBattleAxeListener;
+    private dev.whersss.altarLegendaryWH.weapons.relics.RelicAbilities relicAbilities;
     private CrazySlotsManager crazySlotsManager;
     private CrazySlotsListener crazySlotsListener;
     private WorldGuardManager worldGuardManager;
@@ -181,6 +182,7 @@ public class AltarLegendaryWH extends JavaPlugin {
 
         friendManager = new FriendManager(this);
         cleanDamageManager = new CleanDamageManager(this);
+        relicAbilities = new dev.whersss.altarLegendaryWH.weapons.relics.RelicAbilities(this);
         earthGauntletManager = new EarthGauntletManager(this);
         cutlassManager = new CutlassManager(this);
 
@@ -251,7 +253,6 @@ public class AltarLegendaryWH extends JavaPlugin {
 
         altarLanguageManager = new AltarLanguageManager(this);
         altarLanguageManager.reload();
-        cleanupPhantomAltarEntities();
 
         altarManager = new AltarManager(this);
         altarManager.loadAltars();
@@ -265,22 +266,21 @@ public class AltarLegendaryWH extends JavaPlugin {
             if (altarManager == null) return;
             for (Integer id : altarManager.getAltarsIds()) {
                 Altar altar = altarManager.getAltar(id);
-                if (altar == null) continue;
-
-                altar.rotateItemDisplay();
-
+                if (!altar.canRender()) {
+                    if (altar.hasTrackedVisuals()) altar.removeAllEntities();
+                    continue;
+                }
                 long remaining = altar.getCooldownRemaining();
                 boolean currentlyOnCooldown = remaining > 0;
 
-                if (currentlyOnCooldown) {
-                    altar.updateRecipeDisplay();
-                } else if (wasAltarOnCooldown.getOrDefault(id, false)) {
-                    altar.spawnEntities();
-                    handleAltarCooldownEnd(altar);
-                }
+                boolean finished = !currentlyOnCooldown && wasAltarOnCooldown.getOrDefault(id, false);
+                if (finished || altar.needsVisuals(currentlyOnCooldown)) altar.spawnEntities();
+                else if (currentlyOnCooldown) altar.updateRecipeDisplay();
+                if (finished) handleAltarCooldownEnd(altar);
+                altar.rotateItemDisplay();
                 wasAltarOnCooldown.put(id, currentlyOnCooldown);
             }
-        }, 0L, 1L);
+        }, 1L, 10L);
 
         registerRecipes();
 
@@ -304,37 +304,42 @@ public class AltarLegendaryWH extends JavaPlugin {
             }
         }.runTaskTimer(this, 0L, 20L);
 
-        getLogger().info("AltarLegendaryWH do 676767");
+        getLogger().info("AltarLegendaryWH enabled.");
+    }
+
+    private final java.util.Set<NamespacedKey> recipeKeys = new java.util.LinkedHashSet<>();
+
+    public void discoverRecipes(Player player) {
+        player.discoverRecipes(recipeKeys);
     }
 
     public void registerRecipes() {
-        try {
-            registerConfiguredRecipe(
-                    new NamespacedKey(this, "weapons_handle"),
-                    WeaponsHandleItem.create(),
-                    "items.recipes.weapon-handle",
-                    new String[]{" N ", " S ", " N "},
-                    new char[]{'N', 'S'},
-                    new Material[]{Material.NETHERITE_INGOT, Material.NETHER_STAR}
-            );
-            registerConfiguredRecipe(
-                    new NamespacedKey(this, "illusion_core"),
-                    IllusionCoreItem.create(),
-                    "items.recipes.illusion-core",
-                    new String[]{"DSD", "SHS", "DSD"},
-                    new char[]{'D', 'S', 'H'},
-                    new Material[]{Material.ANCIENT_DEBRIS, Material.SKELETON_SKULL, Material.HEAVY_CORE}
-            );
-            registerConfiguredRecipe(
-                    new NamespacedKey(this, "vulcan_skull"),
-                    VulcanSkullItem.create(),
-                    "items.recipes.vulcan-skull",
-                    new String[]{"DMD", "MSM", "DMD"},
-                    new char[]{'D', 'M', 'S'},
-                    new Material[]{Material.ANCIENT_DEBRIS, Material.MAGMA_BLOCK, Material.WITHER_SKELETON_SKULL}
-            );
-        } catch (IllegalStateException ignored) {
-        }
+        recipeKeys.clear();
+        registerConfiguredRecipe(
+                new NamespacedKey(this, "weapons_handle"),
+                WeaponsHandleItem.create(),
+                "items.recipes.weapon-handle",
+                new String[]{" N ", " S ", " N "},
+                new char[]{'N', 'S'},
+                new Material[]{Material.NETHERITE_INGOT, Material.NETHER_STAR}
+        );
+        registerConfiguredRecipe(
+                new NamespacedKey(this, "illusion_core"),
+                IllusionCoreItem.create(),
+                "items.recipes.illusion-core",
+                new String[]{"DSD", "SHS", "DSD"},
+                new char[]{'D', 'S', 'H'},
+                new Material[]{Material.ANCIENT_DEBRIS, Material.SKELETON_SKULL, Material.HEAVY_CORE}
+        );
+        registerConfiguredRecipe(
+                new NamespacedKey(this, "vulcan_skull"),
+                VulcanSkullItem.create(),
+                "items.recipes.vulcan-skull",
+                new String[]{"DMD", "MSM", "DMD"},
+                new char[]{'D', 'M', 'S'},
+                new Material[]{Material.ANCIENT_DEBRIS, Material.MAGMA_BLOCK, Material.WITHER_SKELETON_SKULL}
+        );
+        Bukkit.getOnlinePlayers().forEach(this::discoverRecipes);
     }
 
     private void registerConfiguredRecipe(NamespacedKey key, ItemStack result, String path, String[] defaultShape, char[] ingredientKeys, Material[] defaultMaterials) {
@@ -343,18 +348,22 @@ public class AltarLegendaryWH extends JavaPlugin {
             return;
         }
 
-        ShapedRecipe recipe = new ShapedRecipe(key, result);
-        List<String> shapeList = getItemsConfig().getStringList(path + ".shape");
-        String[] shape = shapeList.size() == 3 ? shapeList.toArray(new String[0]) : defaultShape;
-        recipe.shape(shape);
+        try {
+            ShapedRecipe recipe = new ShapedRecipe(key, result);
+            List<String> shapeList = getItemsConfig().getStringList(path + ".shape");
+            String[] shape = shapeList.size() == 3 ? shapeList.toArray(new String[0]) : defaultShape;
+            recipe.shape(shape);
 
-        for (int i = 0; i < ingredientKeys.length; i++) {
-            char symbol = ingredientKeys[i];
-            Material material = resolveMaterial(getItemsConfig().getString(path + ".ingredients." + symbol), defaultMaterials[i]);
-            recipe.setIngredient(symbol, material);
+            for (int i = 0; i < ingredientKeys.length; i++) {
+                char symbol = ingredientKeys[i];
+                Material material = resolveMaterial(getItemsConfig().getString(path + ".ingredients." + symbol), defaultMaterials[i]);
+                if (String.join("", shape).indexOf(symbol) >= 0) recipe.setIngredient(symbol, material);
+            }
+
+            if (Bukkit.addRecipe(recipe)) recipeKeys.add(key);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            getLogger().warning("Invalid recipe " + path + ": " + ex.getMessage());
         }
-
-        Bukkit.addRecipe(recipe);
     }
 
     public void saveDefaultWeaponsConfig() {
@@ -412,6 +421,7 @@ public class AltarLegendaryWH extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (relicAbilities != null) relicAbilities.close();
         if (boneCooldownManager != null) boneCooldownManager.removeAllBars();
         if (bloodBossBarManager != null) bloodBossBarManager.clearAll();
         if (bloodAbilityManager != null) bloodAbilityManager.cleanup();
@@ -446,7 +456,7 @@ public class AltarLegendaryWH extends JavaPlugin {
             altarManager.cleanupEntities();
         }
 
-        getLogger().info("AltarLegendaryWH выключен!");
+        getLogger().info("AltarLegendaryWH disabled.");
     }
 
     public static AltarLegendaryWH getInstance() { return instance; }
@@ -491,6 +501,7 @@ public class AltarLegendaryWH extends JavaPlugin {
         return isLimitsEnabled() && player.getLocation().getY() > getLegendaryMaxY();
     }
     public void resetAllCooldowns(Player player) {
+        if (relicAbilities != null) relicAbilities.reset(player);
         if (boneCooldownManager != null) boneCooldownManager.resetPlayer(player);
         if (bloodBossBarManager != null) bloodBossBarManager.resetPlayer(player);
         if (nightAbilityListener != null) nightAbilityListener.resetCooldowns(player);
@@ -529,17 +540,6 @@ public class AltarLegendaryWH extends JavaPlugin {
             }
             p.sendMessage(msg);
         }
-    }
-
-    private void cleanupPhantomAltarEntities() {
-        NamespacedKey tagKey = new NamespacedKey(this, "altar_entity");
-        Bukkit.getWorlds().forEach(world -> {
-            world.getEntities().forEach(entity -> {
-                if (entity.getPersistentDataContainer().has(tagKey, PersistentDataType.BYTE)) {
-                    entity.remove();
-                }
-            });
-        });
     }
 
     public void saveDefaultAltarsConfig() {

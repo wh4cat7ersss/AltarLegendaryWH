@@ -1,5 +1,6 @@
 package dev.whersss.altarLegendaryWH.commands;
 
+import dev.whersss.altarLegendaryWH.weapons.relics.AltarRelic;
 import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
 import dev.whersss.altarLegendaryWH.utils.TextUtils;
 import dev.whersss.altarLegendaryWH.utils.InventoryUtils;
@@ -34,8 +35,6 @@ import java.util.List;
 
 public class AltarLegendaryCommand implements CommandExecutor {
 
-    private static final int MENU_SIZE = 18;
-
     private final AltarLegendaryWH plugin;
 
     public AltarLegendaryCommand(AltarLegendaryWH plugin) {
@@ -54,13 +53,14 @@ public class AltarLegendaryCommand implements CommandExecutor {
 
     private static void openMenu(Player player, String titleText, List<ItemStack> items) {
         Component title = TextUtils.shadow(Component.text(titleText, NamedTextColor.GRAY));
-        Inventory inv = Bukkit.createInventory(null, MENU_SIZE, title);
+        int size = ((items.size() + 8) / 9) * 9;
+        Inventory inv = Bukkit.createInventory(null, size, title);
 
-        for (int i = 0; i < MENU_SIZE; i++) {
+        for (int i = 0; i < size; i++) {
             inv.setItem(i, filler());
         }
 
-        for (int i = 0; i < items.size() && i < MENU_SIZE; i++) {
+        for (int i = 0; i < items.size() && i < size; i++) {
             inv.setItem(i, items.get(i));
         }
 
@@ -86,7 +86,9 @@ public class AltarLegendaryCommand implements CommandExecutor {
                         WeaponFactory.getEarthGauntlet(),
                         WeaponFactory.getCutlass(),
                         WeaponFactory.getPaladinsBattleAxe(),
-                        WeaponFactory.getCrazySlots()
+                        WeaponFactory.getCrazySlots(),
+                        AltarRelic.WAND_OF_ILLUSION.create(), AltarRelic.ECHO.create(), AltarRelic.ECLIPSE.create(),
+                        AltarRelic.STRIKER.create(), AltarRelic.NUKE_REMOTE.create()
                 ));
     }
 
@@ -122,11 +124,11 @@ public class AltarLegendaryCommand implements CommandExecutor {
 
         String subCommand = args[0].toLowerCase();
 
-                if (subCommand.equals("help")) {
+        if (subCommand.equals("help")) {
             if (sender instanceof Player player) {
                 AltarHelpDialog.open(player, plugin);
             } else {
-                AltarHelpDialog.sendChatFallback(null, !plugin.isEnglish());
+                AltarHelpDialog.sendChatFallback(sender, !plugin.isEnglish());
             }
             return true;
         }
@@ -137,6 +139,15 @@ public class AltarLegendaryCommand implements CommandExecutor {
             } else {
                 String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
                 plugin.getEditAltarCommand().executeSubcommand(sender, subArgs);
+            }
+            return true;
+        }
+
+        if (subCommand.equals("recipes")) {
+            if (sender instanceof Player p) {
+                dev.whersss.altarLegendaryWH.menus.AltarRecipeBook.open(p, plugin, args.length > 1 ? args[1] : null);
+            } else {
+                sender.sendMessage(plugin.tr("Только для игроков.", "Players only."));
             }
             return true;
         }
@@ -168,6 +179,9 @@ public class AltarLegendaryCommand implements CommandExecutor {
                 plugin.reloadWeaponsConfig();
                 plugin.reloadItemsConfig();
                 plugin.reloadModelsConfig();
+                plugin.reloadAltarsConfig();
+                plugin.getAltarLanguageManager().reload();
+                for (int id : plugin.getAltarManager().getAltarsIds()) plugin.getAltarManager().getAltar(id).spawnEntities();
                 plugin.registerRecipes();
                 sender.sendMessage(TextUtils.legacy("§2" + plugin.tr("Конфиг был перезагружен!", "Config reloaded!")));
             }
@@ -254,7 +268,7 @@ public class AltarLegendaryCommand implements CommandExecutor {
                     case "pale_shard" -> PaleShardItem.create();
                     case "hyperion_shard" -> HyperionShardItem.create();
                     case "altar" -> plugin.getAltarManager().createAltarItem();
-                    default -> null;
+                    default -> AltarRelic.byId(weapon) == null ? null : AltarRelic.byId(weapon).create();
                 };
 
                 if (itemToGive == null) {

@@ -1,0 +1,45 @@
+# AltarLegendaryWH
+
+Give your SMP a reason to explore an ancient city, hunt a Wither, or trade for the last ingredient. Players bring their materials to a physical altar, read the recipe floating above it, and claim the legendary item displayed on the pedestal. Server owners choose the reward, ingredients, cooldown and number of uses.
+
+## Five legendary weapons in 1.5
+
+| Weapon | What it does |
+| --- | --- |
+| **Wand of Illusion** | Defeat a creature with the wand to capture its form. Right-click to transform and use its power. Sneak and left-click to return to normal. |
+| **Echo** | Throw a spinning blade after a Warden sonic charge. Its alternate shriek reveals nearby enemies and inflicts Darkness and Slowness at close range. |
+| **Eclipse** | By day, unleash a solar blast or leap. By night, fire a beam of stars or disappear briefly. |
+| **Striker** | Switch between a piercing column and a volley of orbital strikes. Your arrow marks the impact point. |
+| **Nuke Remote** | Mark a block up to 100 blocks away. Everyone sees the target coordinates and a countdown before the area takes damage. The blast preserves the terrain. |
+
+The full arsenal also includes Bone Blade, Withered Bone Blade, BloodLust, Frost Scythe, Vulcan’s Crossbow, Pure Blade, Nightpiercer, Shadow Blade, Cutlass, Knightfall, Earth Gauntlet, Pale Gun, Windweaver, Hyperion, Paladin’s Battle Axe and Crazy Slots. Each weapon lists its controls in its lore.
+
+Players can collect four pieces of copper armor, the Copper Pickaxe, Warden Heart, Vulcan’s Skull, Illusion Core, Weapon’s Handle and three types of shards. Enabled crafting-table recipes unlock when players join. Use `/al recipes` to browse the five altar presets or `/al recipes <id>` to read a placed altar’s actual recipe.
+
+## Set up an altar
+
+Run `/al altar load echo` to place a ready-to-use Echo altar at your position. The other presets are `wand_of_illusion`, `eclipse`, `striker` and `nuke_remote`.
+
+To build your own, run `/al altar create` and note the ID. Hold the reward and run `/al altar set item <id>` **first**. Then hold each stack of ingredients and run `/al altar set recipe <id>` once per stack. The amount in your hand becomes the required quantity.
+
+## Install
+
+1. Place the plugin JAR in the server’s `plugins` directory and restart it. For upgrades, replace the previous JAR and keep the plugin data folder.
+2. Download the matching resource pack ZIP from the same release. Players can enable it locally, or the server can distribute it through `resource-pack` in `server.properties`. [Plugin and resource pack downloads](https://github.com/wh4cat7ersss/AltarLegendaryWH/releases/latest)
+3. Set `lang` to `en_US` or `ru_RU` in `plugins/AltarLegendaryWH/config.yml` and run `/al reload`.
+
+The universal JAR targets Paper and Purpur. Tested servers include Paper 1.21.11 and Purpur 1.21.11, 26.1.2, 26.2 and 26.3. Use Java 21 for 1.21.11 and Java 25 for 26.x.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `/al help` · `/al recipes [id]` | Open help or read altar recipes |
+| `/trust add <player>` · `/trust remove <player>` · `/trust list` | Manage trusted players |
+| `/al show weapons` · `/al show items` | Open the admin item menus |
+| `/al give <item> <player>` | Give a legendary weapon or material |
+| `/al altar help` | Show altar editing and template commands |
+| `/al cooldown reset <player>` · `/al reload` | Reset cooldowns or reload configuration |
+| `/al discord` | Open the community link |
+
+Created by **WHersss**. Development updates and player bug reports are welcome on [Discord](https://dsc.gg/whersssdevnotes).

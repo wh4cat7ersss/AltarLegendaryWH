@@ -119,3 +119,33 @@ weapons:
     custom-model-data: 4
     item-model: ""
     tooltip-style: "minecraft:gold"
+
+  wand_of_illusion:
+    material: "NETHERITE_SWORD"
+    custom-model-data: 2
+    item-model: "altar:wand_of_illusion"
+    tooltip-style: "minecraft:pure"
+
+  echo:
+    material: "NETHERITE_SWORD"
+    custom-model-data: 13
+    item-model: "altar:echo"
+    tooltip-style: "minecraft:earth"
+
+  eclipse:
+    material: "NETHERITE_SWORD"
+    custom-model-data: 14
+    item-model: "altar:eclipse"
+    tooltip-style: "minecraft:gold"
+
+  striker:
+    material: "BOW"
+    custom-model-data: 1
+    item-model: "altar:striker"
+    tooltip-style: "minecraft:red"
+
+  nuke_remote:
+    material: "PAPER"
+    custom-model-data: 6
+    item-model: "altar:nuke_remote"
+    tooltip-style: "minecraft:red"

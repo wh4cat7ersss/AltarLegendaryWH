@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/snowball"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "custom/invis_snowball"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "minecraft:custom/star"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "altar:base/snowball"
+    }
+  ]
+}

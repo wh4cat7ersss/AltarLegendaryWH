@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:item/handheld_mace",
+  "textures": {
+    "layer0": "minecraft:item/mace"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "weapons/knightfall/mace/lv1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "weapons/knightfall/mace/lv2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "weapons/knightfall/mace/lv3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "altar:base/mace"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3000
+      },
+      "model": "weapons/knightfall/mace/lv1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3001
+      },
+      "model": "weapons/knightfall/mace/lv1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3002
+      },
+      "model": "weapons/knightfall/mace/lv2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3003
+      },
+      "model": "weapons/knightfall/mace/lv3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3004
+      },
+      "model": "altar:base/mace"
+    }
+  ]
+}

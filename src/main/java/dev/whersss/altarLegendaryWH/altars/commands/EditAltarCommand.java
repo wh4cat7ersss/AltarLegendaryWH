@@ -1,5 +1,6 @@
 package dev.whersss.altarLegendaryWH.altars.commands;
 
+import dev.whersss.altarLegendaryWH.weapons.relics.AltarRelic;
 import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
 import dev.whersss.altarLegendaryWH.altars.Altar;
 import net.kyori.adventure.text.Component;
@@ -505,8 +506,9 @@ public class EditAltarCommand implements CommandExecutor, TabCompleter {
 
         String name = args[1].toLowerCase();
         String basePath = "templates." + name;
-        if (!plugin.getAltarManager().getDataConfig().contains(basePath)) {
-            send(player, "template_not_found", "name", name);
+        AltarRelic preset = plugin.getAltarManager().getDataConfig().contains(basePath) ? null : AltarRelic.byId(name);
+        if (preset == null && !plugin.getAltarManager().getDataConfig().contains(basePath)) {
+            send(player, "command.template_not_found", "name", name);
             return;
         }
 
@@ -519,8 +521,8 @@ public class EditAltarCommand implements CommandExecutor, TabCompleter {
 
         Altar altar = plugin.getAltarManager().createAltar(location);
         int newId = altar.getId();
-        altar.setResultItem(plugin.getAltarManager().getDataConfig().getItemStack(basePath + ".result"));
-        altar.setRecipe((List<ItemStack>) plugin.getAltarManager().getDataConfig().getList(basePath + ".recipe"));
+        altar.setResultItem(preset == null ? plugin.getAltarManager().getDataConfig().getItemStack(basePath + ".result") : preset.create());
+        altar.setRecipe(preset == null ? (List<ItemStack>) plugin.getAltarManager().getDataConfig().getList(basePath + ".recipe") : new ArrayList<>(preset.recipe()));
 
         for (String type : List.of("title", "recipe", "item")) {
             if (plugin.getAltarManager().getDataConfig().contains(basePath + ".display." + type + ".offset.y")) {
@@ -588,8 +590,10 @@ public class EditAltarCommand implements CommandExecutor, TabCompleter {
             } else if (subCommand.equals("delete")) {
                 completions.add("all");
                 completions.addAll(altarIds());
-            } else if (subCommand.equals("load") && plugin.getAltarManager().getDataConfig().getConfigurationSection("templates") != null) {
-                completions.addAll(plugin.getAltarManager().getDataConfig().getConfigurationSection("templates").getKeys(false));
+            } else if (subCommand.equals("load")) {
+                for (AltarRelic relic : AltarRelic.values()) completions.add(relic.id());
+                var saved = plugin.getAltarManager().getDataConfig().getConfigurationSection("templates");
+                if (saved != null) completions.addAll(saved.getKeys(false));
             }
         } else if (args.length == 3) {
             String subCommand = args[0].toLowerCase();

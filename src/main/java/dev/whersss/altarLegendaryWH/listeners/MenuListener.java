@@ -32,7 +32,7 @@ public class MenuListener implements Listener {
 
         boolean isWeaponsMenu = plainTitle.equalsIgnoreCase(weaponsTitle);
         boolean isItemsMenu = plainTitle.equalsIgnoreCase(itemsTitle);
-        if ((!isWeaponsMenu && !isItemsMenu) || event.getInventory().getSize() != 18) {
+        if ((!isWeaponsMenu && !isItemsMenu) || event.getInventory().getSize() != (isWeaponsMenu ? 27 : 18)) {
             return;
         }
 

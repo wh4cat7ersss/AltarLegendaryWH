@@ -1,5 +1,6 @@
 package dev.whersss.altarLegendaryWH.commands;
 
+import dev.whersss.altarLegendaryWH.weapons.relics.AltarRelic;
 import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -27,7 +28,7 @@ public class AltarLegendaryTabCompleter implements TabCompleter {
         List<String> completions = new ArrayList<>();
 
         if (args.length == 1) {
-            completions.addAll(Arrays.asList("give", "show", "altar", "help", "reload", "cooldown", "discord"));
+            completions.addAll(Arrays.asList("give", "show", "altar", "help", "recipes", "reload", "cooldown", "discord"));
         } else if (args.length >= 2 && args[0].equalsIgnoreCase("altar")) {
             if (plugin.getEditAltarCommand() != null) {
                 return plugin.getEditAltarCommand().completeSubcommand(sender, Arrays.copyOfRange(args, 1, args.length));
@@ -42,6 +43,7 @@ public class AltarLegendaryTabCompleter implements TabCompleter {
                 completions.add(p.getName());
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
+            for (AltarRelic relic : AltarRelic.values()) completions.add(relic.id());
             completions.addAll(Arrays.asList(
                     "boneblade", "bloodlust", "nightpiercer", "vulcans_crossbow", "vulcan", "frost_scythe",
                     "pale_gun", "pure_blade", "knightfall", "shadow_blade", "windweaver", "hyperion",

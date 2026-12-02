@@ -36,7 +36,13 @@ public class WitherManager {
     }
 
     public int getDashCharges(Player player) {
-        return dashCharges.getOrDefault(player.getUniqueId(), 3);
+        UUID id = player.getUniqueId();
+        Long until = dashCooldowns.get(id);
+        if (until != null && until <= System.currentTimeMillis()) {
+            dashCooldowns.remove(id);
+            dashCharges.remove(id);
+        }
+        return dashCharges.getOrDefault(id, 3);
     }
 
     public boolean isOnAuraCooldown(Player player) {
@@ -59,26 +65,17 @@ public class WitherManager {
             dashBars.put(player.getUniqueId(), bar);
 
             new BukkitRunnable() {
-                double progress = 1.0;
-                final double step = 1.0 / (cooldown * 20.0);
-
                 @Override
                 public void run() {
-                    if (!player.isOnline() || !dashBars.containsKey(player.getUniqueId()) || dashBars.get(player.getUniqueId()) != bar) {
+                    UUID id = player.getUniqueId();
+                    long remaining = dashCooldowns.getOrDefault(id, 0L) - System.currentTimeMillis();
+                    if (!player.isOnline() || remaining <= 0 || dashBars.get(id) != bar) {
                         bar.removeAll();
+                        dashBars.remove(id, bar);
                         cancel();
                         return;
                     }
-
-                    progress -= step;
-                    if (progress <= 0) {
-                        bar.removeAll();
-                        dashBars.remove(player.getUniqueId());
-                        dashCharges.put(player.getUniqueId(), 3);
-                        cancel();
-                    } else {
-                        bar.setProgress(Math.max(0.0, progress));
-                    }
+                    bar.setProgress(Math.min(1.0, remaining / (cooldown * 1000.0)));
                 }
             }.runTaskTimer(plugin, 0L, 1L);
         }

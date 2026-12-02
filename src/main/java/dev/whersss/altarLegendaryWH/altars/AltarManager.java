@@ -49,7 +49,17 @@ public class AltarManager {
                 plugin.getLogger().severe("Could not create data/altars.yml: " + e.getMessage());
             }
         }
-        altarsDataConfig = YamlConfiguration.loadConfiguration(altarsDataFile);
+        try {
+            // Older Bukkit Location records resolve the world during YAML parsing, before a
+            // multiworld plugin may have loaded it. Read their fields as ordinary YAML.
+            String yaml = java.nio.file.Files.readString(altarsDataFile.toPath());
+            yaml = yaml.replaceAll("(?m)^[ \t]+==: org\\.bukkit\\.Location[ \t]*\r?$", "");
+            YamlConfiguration loaded = new YamlConfiguration();
+            loaded.loadFromString(yaml);
+            altarsDataConfig = loaded;
+        } catch (IOException | org.bukkit.configuration.InvalidConfigurationException ex) {
+            throw new IllegalStateException("Cannot read " + altarsDataFile, ex);
+        }
     }
 
     public FileConfiguration getDataConfig() {
@@ -62,7 +72,15 @@ public class AltarManager {
     public void saveDataConfig() {
         try {
             if (altarsDataConfig != null && altarsDataFile != null) {
-                altarsDataConfig.save(altarsDataFile);
+                java.nio.file.Path target = altarsDataFile.toPath();
+                java.nio.file.Path temp = target.resolveSibling("altars.yml.tmp");
+                altarsDataConfig.save(temp.toFile());
+                try {
+                    java.nio.file.Files.move(temp, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                            java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.nio.file.AtomicMoveNotSupportedException ex) {
+                    java.nio.file.Files.move(temp, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
             }
         } catch (IOException e) {
             plugin.getLogger().severe("Could not save data/altars.yml: " + e.getMessage());
@@ -78,6 +96,7 @@ public class AltarManager {
                     .deserialize("<gradient:#FFAA00:#FFFFFF:#FFAA00>" + titleText + "</gradient>")
                     .decoration(TextDecoration.ITALIC, false);
             meta.displayName(displayName);
+            meta.setItemModel(new NamespacedKey("altar", "pedestal"));
             meta.getPersistentDataContainer().set(altarKey, PersistentDataType.BYTE, (byte) 1);
             altarItem.setItemMeta(meta);
         }
@@ -89,7 +108,9 @@ public class AltarManager {
     }
 
     public Altar createAltar(Location location) {
-        while (altars.containsKey(nextId)) nextId++;
+        Altar existing = getAltarAt(location);
+        if (existing != null) return existing;
+        while (getDataConfig().contains("altars." + nextId)) nextId++;
         Altar altar = new Altar(nextId, location, plugin);
         altars.put(nextId, altar);
         saveAltars();
@@ -107,7 +128,7 @@ public class AltarManager {
     public Altar getAltarAt(Location location) {
         if (location == null || location.getWorld() == null) return null;
         return altars.values().stream().filter(a ->
-                a.getLocation() != null &&
+                a.getLocation().isWorldLoaded() &&
                         Objects.equals(a.getLocation().getWorld(), location.getWorld()) &&
                         a.getLocation().getBlockX() == location.getBlockX() &&
                         a.getLocation().getBlockY() == location.getBlockY() &&
@@ -126,15 +147,21 @@ public class AltarManager {
 
     @SuppressWarnings("unchecked")
     public void loadAltars() {
-        altars.clear();
+
         ConfigurationSection sec = getDataConfig().getConfigurationSection("altars");
         if (sec == null) return;
 
         for (String key : sec.getKeys(false)) {
             try {
                 int id = Integer.parseInt(key);
-                Location loc = sec.getLocation(key + ".location");
-                if (loc == null) continue;
+                nextId = Math.max(nextId, id + 1);
+                if (altars.containsKey(id)) continue;
+                ConfigurationSection pos = sec.getConfigurationSection(key + ".location");
+                if (pos == null) continue;
+                org.bukkit.World world = org.bukkit.Bukkit.getWorld(pos.getString("world", ""));
+                if (world == null) continue;
+                Location loc = new Location(world, pos.getDouble("x"), pos.getDouble("y"), pos.getDouble("z"));
+                if (getAltarAt(loc) != null) continue;
 
                 Altar altar = new Altar(id, loc, plugin);
                 if (sec.contains(key + ".result")) altar.setResultItem(sec.getItemStack(key + ".result"));
@@ -160,8 +187,6 @@ public class AltarManager {
                 }
 
                 altars.put(id, altar);
-                altar.spawnEntities();
-                nextId = Math.max(nextId, id + 1);
             } catch (Exception e) {
                 plugin.getLogger().warning(plugin.getAltarLanguageManager().plain("log.failed_load_altar", "id", key));
             }
@@ -173,7 +198,12 @@ public class AltarManager {
         for (Altar altar : altars.values()) {
             String path = "altars." + altar.getId();
 
-            config.set(path + ".location", altar.getLocation());
+            Location loc = altar.getLocation();
+            if (!loc.isWorldLoaded()) continue;
+            config.set(path + ".location.world", loc.getWorld().getName());
+            config.set(path + ".location.x", loc.getBlockX());
+            config.set(path + ".location.y", loc.getBlockY());
+            config.set(path + ".location.z", loc.getBlockZ());
             config.set(path + ".result", altar.getResultItem());
             config.set(path + ".recipe", altar.getRecipe());
             config.set(path + ".crafted", altar.isCrafted());
@@ -191,6 +221,14 @@ public class AltarManager {
             }
         }
         saveDataConfig();
+    }
+
+    public void unloadWorld(org.bukkit.World world) {
+        altars.values().removeIf(altar -> {
+            if (!world.equals(altar.getLocation().getWorld())) return false;
+            altar.removeAllEntities();
+            return true;
+        });
     }
 
     public void cleanupEntities() {

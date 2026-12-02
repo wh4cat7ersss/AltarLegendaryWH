@@ -1,32 +1,30 @@
 # AltarLegendaryWH
 
-An original Paper plugin created by **WHersss** for Minecraft 1.21.11. It adds legendary weapons, copper armor, crafting materials, combat abilities, and visual effects.
+![AltarLegendaryWH icon](src/main/resources/icon.png)
 
-AltarLegendaryWH includes 13 legendary weapons, four copper armor pieces, custom crafting materials, a friend system, configurable limits, Russian and English localization, and unique effects. Item names, lore, chat messages, action bars, titles, holograms, and boss bars use Adventure components with text shadows.
-
-## Requirements
-
-- Paper 1.21.11
-- Java 21
-- Maven 3.9+ only when building from source
-- No external plugins are required
-
-A server resource pack is recommended for custom models and sounds. The gameplay mechanics still work without one, but custom model data will use vanilla appearances and the `bloodlust.*` sounds may be missing.
+AltarLegendaryWH by **WHersss** adds 21 legendary weapons, customizable altars, copper equipment and crafting materials to Minecraft SMP servers. [Player guide and Modrinth description](MODRINTH.md)
 
 ## Installation
 
-1. Download a release or build the project with `mvn clean package`.
-2. Move `target/AltarLegendaryWH-1.3.0.jar` into the Paper server's `plugins` directory.
-3. Start the server once to generate `config.yml`, `items.yml`, and `friends.yml`.
-4. Configure the language, abilities, limits, recipes, and copper armor.
-5. Run `/al reload` or restart the server.
+1. Download the universal JAR and resource pack ZIP from [GitHub Releases](https://github.com/wh4cat7ersss/AltarLegendaryWH/releases/latest).
+2. Put one JAR in the server’s `plugins` directory. When upgrading, keep `plugins/AltarLegendaryWH/data/altars.yml` and replace the previous JAR.
+3. Enable the ZIP in the client or set the server’s `resource-pack` URL and `resource-pack-sha1` to the values for this release. The pack includes legacy CustomModelData overrides and modern item definitions.
+4. Set `lang: en_US` or `lang: ru_RU` in the plugin’s `config.yml`. Run `/al reload` after changing settings.
+
+Tested servers include Paper 1.21.11 and Purpur 1.21.11, 26.1.2, 26.2 and 26.3. Use Java 21 for Minecraft 1.21.11 and Java 25 for 26.x.
+
+## Altar recipes
+
+Use `/al altar load echo` for a ready-made altar. Other built-in presets are `wand_of_illusion`, `eclipse`, `striker` and `nuke_remote`. Use `/al recipes [altar-id]` to browse the recipes.
+
+For a custom altar, use `/al altar create`, hold the reward and run `/al altar set item <id>`. Then hold each ingredient stack and use `/al altar set recipe <id>`. Setting a new reward clears the previous ingredients. Players right-click the altar with the ingredients in their inventory.
 
 ## Quick Start
 
 - `/al show` — open the legendary item menu.
 - `/al give <id> <player> [kills]` — give an item to a player.
 - `/al cooldown reset <player>` — reset a player's ability cooldowns.
-- `/al reload` — reload both configuration files and recipes.
+- `/al reload` — reload plugin settings, language files and recipes.
 - `/fl add <player>` — add a friend who will not be affected by friendly abilities.
 - `/fl remove <player>` — remove a friend.
 - `/fl list` — display the friend list.
@@ -37,8 +35,8 @@ Administrative commands require the `altarlegendary.admin` permission, which is 
 
 | Category | IDs for `/al give` |
 | --- | --- |
-| Weapons | `boneblade`, `bloodlust`, `nightpiercer`, `vulcan`, `pale_gun`, `frost_scythe`, `pure_blade`, `knightfall`, `shadow_blade`, `hyperion`, `wither_blade`, `earth_gauntlet`, `cutlass` |
-| Materials | `warden_heart`, `vulcan_skull`, `weapons_handle`, `illusion_core` |
+| Weapons | `boneblade`, `bloodlust`, `nightpiercer`, `vulcan`, `pale_gun`, `frost_scythe`, `pure_blade`, `knightfall`, `shadow_blade`, `hyperion`, `wither_blade`, `earth_gauntlet`, `cutlass`, `windweaver`, `paladins_battle_axe`, `crazyslots`, `wand_of_illusion`, `echo`, `eclipse`, `striker`, `nuke_remote` |
+| Materials | `warden_heart`, `vulcan_skull`, `weapons_handle`, `illusion_core`, `copper_pickaxe`, `vampire_shard`, `pale_shard`, `hyperion_shard` |
 | Copper armor | `copper_helmet`, `copper_chestplate`, `copper_leggings`, `copper_boots` |
 
 For `bloodlust` and `knightfall`, the fourth argument sets the initial kill count. Example: `/al give bloodlust Steve 5`.
@@ -117,20 +115,7 @@ mvn clean package
 
 The compiled plugin will be available in `target`. The project builds only against the public `paper-api` and does not require a local server jar.
 
-## Publishing on GitHub
-
-If the repository has not been initialized yet:
-
-```bash
-git init
-git add .
-git commit -m "Initial release 1.3.0"
-git branch -M main
-git remote add origin <repository-url>
-git push -u origin main
-```
-
-Attach the compiled jar to a GitHub Release instead of committing it to the source tree. The included `.gitignore` already excludes local jar files and the `target` directory.
+The resource pack source lives in `resource-pack/`. ZIP its contents with `pack.mcmeta` and `pack.png` at the archive root. The pack includes legacy Java 1.21 CustomModelData overrides and modern item definitions through Java 26.3.
 
 ## License and Attribution
 

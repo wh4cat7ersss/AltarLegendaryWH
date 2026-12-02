@@ -1,0 +1,265 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 1,
+        "model": {
+          "type": "model",
+          "model": "weapons/boneblade"
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:condition",
+          "property": "minecraft:using_item",
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "weapons/illusionwand_2"
+          },
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "weapons/illusionwand"
+          }
+        }
+      },
+      {
+        "threshold": 3,
+        "model": {
+          "type": "model",
+          "model": "weapons/bloodlust"
+        }
+      },
+      {
+        "threshold": 4,
+        "model": {
+          "type": "minecraft:condition",
+          "property": "minecraft:using_item",
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "weapons/frostscythe_2"
+          },
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "weapons/frostscythe"
+          }
+        }
+      },
+      {
+        "threshold": 5,
+        "model": {
+          "type": "model",
+          "model": "weapons/nightpiercer"
+        }
+      },
+      {
+        "threshold": 6,
+        "model": {
+          "type": "model",
+          "model": "weapons/hyperion"
+        }
+      },
+      {
+        "threshold": 7,
+        "model": {
+          "type": "model",
+          "model": "weapons/pureblade"
+        }
+      },
+      {
+        "threshold": 8,
+        "model": {
+          "type": "model",
+          "model": "weapons/earthgauntlet"
+        }
+      },
+      {
+        "threshold": 9,
+        "model": {
+          "type": "model",
+          "model": "weapons/witheredbone"
+        }
+      },
+      {
+        "threshold": 10,
+        "model": {
+          "type": "model",
+          "model": "weapons/shadowblade"
+        }
+      },
+      {
+        "threshold": 11,
+        "model": {
+          "type": "model",
+          "model": "weapons/cutlass"
+        }
+      },
+      {
+        "threshold": 12,
+        "model": {
+          "type": "model",
+          "model": "weapons/windweaver"
+        }
+      },
+      {
+        "threshold": 13,
+        "model": {
+          "type": "model",
+          "model": "weapons/echo"
+        }
+      },
+      {
+        "threshold": 14,
+        "model": {
+          "type": "model",
+          "model": "weapons/eclipse"
+        }
+      },
+      {
+        "threshold": 15,
+        "model": {
+          "type": "model",
+          "model": "weapons/tidebreaker"
+        }
+      },
+      {
+        "threshold": 16,
+        "model": {
+          "type": "model",
+          "model": "weapons/dragonrend"
+        }
+      },
+      {
+        "threshold": 17,
+        "model": {
+          "type": "model",
+          "model": "weapons/ancientblade"
+        }
+      },
+      {
+        "threshold": 18,
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "weapons/symbiote"
+              }
+            },
+            {
+              "when": "ground",
+              "model": {
+                "type": "minecraft:model",
+                "model": "weapons/symbiote"
+              }
+            },
+            {
+              "when": "fixed",
+              "model": {
+                "type": "minecraft:model",
+                "model": "weapons/symbiote"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "weapons/withersymbiote"
+          }
+        }
+      },
+      {
+        "threshold": 19,
+        "model": {
+          "type": "model",
+          "model": "minecraft:item/netherite_sword"
+        }
+      },
+      {
+        "threshold": 3000,
+        "model": {
+          "type": "model",
+          "model": "weapons/boneblade"
+        }
+      },
+      {
+        "threshold": 3001,
+        "model": {
+          "type": "model",
+          "model": "weapons/bloodlust"
+        }
+      },
+      {
+        "threshold": 3002,
+        "model": {
+          "type": "model",
+          "model": "weapons/cutlass"
+        }
+      },
+      {
+        "threshold": 3003,
+        "model": {
+          "type": "model",
+          "model": "weapons/witheredbone"
+        }
+      },
+      {
+        "threshold": 3004,
+        "model": {
+          "type": "model",
+          "model": "weapons/earthgauntlet"
+        }
+      },
+      {
+        "threshold": 3005,
+        "model": {
+          "type": "model",
+          "model": "weapons/hyperion"
+        }
+      },
+      {
+        "threshold": 3006,
+        "model": {
+          "type": "model",
+          "model": "weapons/windweaver"
+        }
+      },
+      {
+        "threshold": 3007,
+        "model": {
+          "type": "model",
+          "model": "weapons/shadowblade"
+        }
+      },
+      {
+        "threshold": 3008,
+        "model": {
+          "type": "model",
+          "model": "weapons/pureblade"
+        }
+      },
+      {
+        "threshold": 3009,
+        "model": {
+          "type": "model",
+          "model": "weapons/nightpiercer"
+        }
+      },
+      {
+        "threshold": 3010,
+        "model": {
+          "type": "model",
+          "model": "minecraft:item/netherite_sword"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "model",
+      "model": "minecraft:item/netherite_sword"
+    }
+  }
+}
