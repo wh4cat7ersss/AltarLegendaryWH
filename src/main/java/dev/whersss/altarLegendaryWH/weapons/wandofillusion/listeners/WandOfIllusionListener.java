@@ -2,7 +2,10 @@ package dev.whersss.altarLegendaryWH.weapons.wandofillusion.listeners;
 
 import dev.whersss.altarLegendaryWH.utils.WeaponFactory;
 import dev.whersss.altarLegendaryWH.weapons.wandofillusion.managers.WandOfIllusionManager;
+import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Trident;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -32,9 +35,25 @@ public final class WandOfIllusionListener implements Listener {
         var player = event.getPlayer();
         if (player.isSneaking() && event.getAction().isLeftClick()) {
             manager.clear(player);
-        } else if (event.getAction().isRightClick() && manager.use(player, event.getItem())) {
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onRelease(PlayerLaunchProjectileEvent event) {
+        if (!(event.getProjectile() instanceof Trident) || !WeaponFactory.isAltarWeapon(event.getItemStack(), "wand_of_illusion")) return;
+        event.setShouldConsume(false);
+        event.setCancelled(true);
+        manager.use(event.getPlayer(), event.getItemStack());
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onSwap(PlayerSwapHandItemsEvent event) {
+        var player = event.getPlayer();
+        var wand = player.getInventory().getItemInMainHand();
+        if (!WeaponFactory.isAltarWeapon(wand, "wand_of_illusion")) return;
+        event.setCancelled(true);
+        manager.useFormPower(player, wand);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

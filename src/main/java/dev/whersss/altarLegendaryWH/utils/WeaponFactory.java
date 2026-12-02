@@ -958,57 +958,109 @@ public class WeaponFactory {
         }
     }
 
+    private static Component abilityCooldown(String path, int fallback) {
+        return cooldownLine(AltarLegendaryWH.getInstance().getWeaponsConfig().getInt(path + ".cooldown", fallback));
+    }
+
     public static ItemStack getWandOfIllusion() {
-        return createAltarWeapon("wand_of_illusion", "Wand of Illusion", Material.NETHERITE_SWORD, 2, "§d", "pure",
-                "Defeat a mob to bind its form. Right-click to assume it or use its power. Sneak + left-click to release.",
-                "Победи моба, чтобы запомнить его облик. ПКМ — принять облик или применить силу. Shift + ЛКМ — снять облик.");
+        return createAltarWeapon("wand_of_illusion", gradientTitle("#9363de", "#f7ccff", "#9363de", tr("Жезл иллюзий", "ᴡᴀɴᴅ ᴏꜰ ɪʟʟᴜsɪᴏɴ")),
+                Material.TRIDENT, 2, "pure", lore(
+                line("&d&lЗеркальный облик", "&d&lᴍɪʀʀᴏʀ ꜰᴏʀᴍ"),
+                line("&e[Зажать и отпустить ПКМ]", "&e[Hold and release use]"), blank(),
+                line("&7Срази жезлом моба или игрока.", "&7Slay a mob or player with the wand."),
+                line("&7Натяни жезл и отпусти, чтобы принять облик.", "&7Draw and release to wear their form."), blank(),
+                line("&d&lЗаимствованная сила", "&d&lʙᴏʀʀᴏᴡᴇᴅ ᴘᴏᴡᴇʀ"),
+                line("&e[Смена руки]", "&e[OffHand]"),
+                line("&7Пробуди способность своего облика.", "&7Invoke the power of your captured form."),
+                abilityCooldown("wand-of-illusion.power", 15), blank(),
+                line("&8Shift + ЛКМ — снять облик.", "&8Sneak + attack to shed the disguise.")));
     }
 
     public static ItemStack getEcho() {
-        return createAltarWeapon("echo", "Echo", Material.NETHERITE_SWORD, 13, "§3", "earth",
-                "F — Sonic Blast: charge and throw a piercing blade. Sneak + F — shriek, slow and reveal nearby foes.",
-                "F — звуковой бросок клинка после зарядки. Shift + F — крик, замедляющий и раскрывающий врагов.");
+        return createAltarWeapon("echo", gradientTitle("#178f97", "#68fff0", "#178f97", tr("Эхо", "ᴇᴄʜᴏ")),
+                Material.NETHERITE_SWORD, 13, "earth", lore(
+                line("&3&lЗвуковой бросок", "&3&lsᴏɴɪᴄ ʙʟᴀsᴛ"),
+                line("&b[Смена руки]", "&b[OffHand]"), blank(),
+                line("&bПосле зарядки клинок летит по прямой,", "&bAfter a short delay, throw your weapon"),
+                line("&bпробивая блоки и поражая врагов.", "&bwhere you look. It pierces blocks"),
+                line("&b", "&band damages enemies in its path."),
+                abilityCooldown("echo.blast", 40), blank(),
+                line("&3&lКрик эха", "&3&lᴇᴄʜᴏ sʜʀɪᴇᴋ"),
+                line("&b[Shift + Смена руки]", "&b[Crouch+OffHand]"), blank(),
+                line("&bВолна ослепляет, замедляет и накрывает", "&bBlind, slow and shroud enemies in"),
+                line("&bтьмой врагов в радиусе 7 блоков.", "&bdarkness within 7 blocks. The wave"),
+                line("&bДо 16 блоков — подсвечивает цели.", "&breveals targets up to 16 blocks away."),
+                abilityCooldown("echo.shriek", 60)));
     }
 
     public static ItemStack getEclipse() {
-        return createAltarWeapon("eclipse", "Eclipse", Material.NETHERITE_SWORD, 14, "§6", "gold",
-                "Day: F — Solar Inferno, sneak + F — Solar Leap. Night: F — Moonlit Stars, sneak + F — Moonlit Shadows.",
-                "Днём: F — солнечная вспышка, Shift + F — прыжок. Ночью: F — звёздный луч, Shift + F — теневой покров.");
+        return createAltarWeapon("eclipse", gradientTitle("#edaa38", "#fff3c9", "#ae99ea", tr("Затмение", "ᴇᴄʟɪᴘsᴇ")),
+                Material.NETHERITE_SWORD, 14, "gold", lore(
+                line("&6── [ ДЕНЬ ] ──", "&6── [ DAYTIME ] ──"),
+                line("&6&lСолнечное пекло", "&6&lsᴏʟᴀʀ ɪɴꜰᴇʀɴᴏ"),
+                line("&e[Смена руки]", "&e[OffHand]"),
+                line("&7После короткой задержки выпусти", "&7After a short delay, release a burst"),
+                line("&7вокруг себя огненную сферу.", "&7of solar energy around yourself."),
+                abilityCooldown("eclipse.inferno", 40), blank(),
+                line("&6&lСолнечный рывок", "&6&lsᴏʟᴀʀ ʟᴇᴀᴘ"),
+                line("&e[Shift + Смена руки]", "&e[Crouch+OffHand]"),
+                line("&7Рванись вперёд по следу золотых звёзд.", "&7A blazing leap powered by solar flares."),
+                abilityCooldown("eclipse.leap", 30), blank(),
+                line("&f── [ НОЧЬ ] ──", "&f── [ NIGHTTIME ] ──"),
+                line("&f&lЛунные звёзды", "&f&lᴍᴏᴏɴʟɪᴛ sᴛᴀʀs"),
+                line("&7[Смена руки]", "&7[OffHand]"),
+                line("&7Пошли звёзды туда, куда смотришь.", "&7Throw a barrage of stars where you look."),
+                line("&7При столкновении они взрываются.", "&7Each star explodes on contact."),
+                abilityCooldown("eclipse.stars", 40), blank(),
+                line("&f&lЛунные тени", "&f&lᴍᴏᴏɴʟɪᴛ sʜᴀᴅᴏᴡs"),
+                line("&7[Shift + Смена руки]", "&7[Crouch+OffHand]"),
+                line("&7Исчезни в дыму на 4 секунды.", "&7Cloak yourself in the shadows, gaining"),
+                line("&7", "&7true invisibility for 4 seconds."), abilityCooldown("eclipse.shadows", 30)));
     }
 
     public static ItemStack getStriker() {
-        return createAltarWeapon("striker", "Striker", Material.BOW, 1, "§c", "red",
-                "F switches Stab Shot and Orbital Shot. Fire an arrow to mark the impact point for the selected strike.",
-                "F переключает луч и орбитальный залп. Выстрели из лука, чтобы отметить точку попадания.");
+        return createAltarWeapon("striker", gradientTitle("#bd222e", "#ff8e72", "#bd222e", tr("Страйкер", "sᴛʀɪᴋᴇʀ")),
+                Material.BOW, 1, "red", lore(
+                line("&8Смена руки — выбрать режим стрелы.", "&8OffHand switches the arrow's strike mode."), blank(),
+                line("&c&lПробивающий выстрел", "&c&lsᴛᴀʙ sʜᴏᴛ"),
+                line("&cПробивает землю серией взрывов сверху вниз.", "&cA column of blasts drills into the earth."),
+                abilityCooldown("striker.stab", 60), blank(),
+                line("&c&lОрбитальный залп", "&c&lᴏʀʙɪᴛᴀʟ sʜᴏᴛ"),
+                line("&cОрбитальный удар выжигает воронку", "&cCall an orbital strike on the point"),
+                line("&cв месте попадания стрелы.", "&cwhere your arrow lands."),
+                abilityCooldown("striker.orbital", 120)));
     }
 
     public static ItemStack getNukeRemote() {
-        return createAltarWeapon("nuke_remote", "Nuke Remote", Material.PAPER, 6, "§4", "red",
-                "Aim at a block and press F to mark it. A server-wide countdown warns players before impact.",
-                "Наведи на блок и нажми F, чтобы отметить цель. Весь сервер увидит обратный отсчёт до удара.");
+        return createAltarWeapon("nuke_remote", gradientTitle("#b42029", "#ffbb72", "#b42029", tr("Орбитальный пульт", "ɴᴜᴋᴇ ʀᴇᴍᴏᴛᴇ")),
+                Material.PAPER, 6, "red", lore(
+                line("&c&lОрбитальный удар", "&c&lᴏʀʙɪᴛᴀʟ sᴛʀɪᴋᴇ"),
+                line("&e[Смена руки]", "&e[OffHand]"), blank(),
+                line("&7Отметь блок в пределах 100 блоков.", "&7Mark a block within 100 blocks."),
+                line("&7После обратного отсчёта удар оставит", "&7When the countdown ends, the strike"),
+                line("&7воронку и поразит врагов в зоне.", "&7carves a crater and hits enemies inside."),
+                abilityCooldown("nuke-remote", 600)));
     }
 
-    private static ItemStack createAltarWeapon(String id, String title, Material material, int model,
-                                                String color, String tooltip, String english, String russian) {
-        var stack = new ItemStack(resolveWeaponMaterial(id, material));
+    private static ItemStack createAltarWeapon(String id, Component title, Material material, int model,
+                                                String tooltip, List<Component> lore) {
+        // The wand needs the trident's native draw/release action, including on upgraded servers.
+        var stack = new ItemStack(material == Material.TRIDENT ? material : resolveWeaponMaterial(id, material));
         var meta = stack.getItemMeta();
         tagWeapon(meta, id);
         applyModelSettings(meta, id, model, "altar:" + id, "minecraft:" + tooltip);
-        meta.displayName(TextUtils.legacy(color + "§l" + title).decoration(TextDecoration.ITALIC, false));
-        var lore = new ArrayList<Component>();
-        StringBuilder line = new StringBuilder();
-        for (String word : tr(russian, english).split(" ")) {
-            if (line.length() + word.length() > 38) {
-                lore.add(TextUtils.legacy("§7" + line.toString().stripTrailing()));
-                line.setLength(0);
-            }
-            line.append(word).append(' ');
-        }
-        lore.add(TextUtils.legacy("§7" + line.toString().stripTrailing()));
+        meta.getPersistentDataContainer().set(new NamespacedKey(AltarLegendaryWH.getInstance(), "weapon_lore_revision"), PersistentDataType.INTEGER, 1);
+        meta.displayName(title);
         meta.lore(lore);
+        if (material == Material.TRIDENT) {
+            meta.addAttributeModifier(Attribute.ATTACK_DAMAGE, new AttributeModifier(
+                    new NamespacedKey(AltarLegendaryWH.getInstance(), "wand_damage"), 7, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
+            meta.addAttributeModifier(Attribute.ATTACK_SPEED, new AttributeModifier(
+                    new NamespacedKey(AltarLegendaryWH.getInstance(), "wand_speed"), -2.4, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
+        }
         meta.setUnbreakable(true);
         meta.setMaxStackSize(1);
-        if (material == Material.NETHERITE_SWORD) {
+        if (material == Material.NETHERITE_SWORD || material == Material.TRIDENT) {
             meta.addEnchant(Enchantment.SHARPNESS, 5, true);
             meta.addEnchant(Enchantment.LOOTING, 3, true);
             if (!id.equals("wand_of_illusion")) meta.addEnchant(Enchantment.SWEEPING_EDGE, 3, true);

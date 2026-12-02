@@ -1,0 +1,73 @@
+package dev.whersss.altarLegendaryWH.listeners;
+
+import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
+import dev.whersss.altarLegendaryWH.utils.WeaponFactory;
+import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+
+public final class WeaponUpgradeListener implements Listener {
+    private final NamespacedKey revision;
+    private final NamespacedKey weapon;
+    private final AltarLegendaryWH plugin;
+
+    public WeaponUpgradeListener(AltarLegendaryWH plugin) {
+        this.plugin = plugin;
+        revision = new NamespacedKey(plugin, "weapon_lore_revision");
+        weapon = new NamespacedKey(plugin, WeaponFactory.ALTAR_WEAPON_KEY);
+    }
+
+    private boolean oldWeapon(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return false;
+        var data = item.getPersistentDataContainer();
+        if (data.has(revision)) return false;
+        return switch (data.getOrDefault(weapon, PersistentDataType.STRING, "")) {
+            case "echo", "eclipse", "striker", "nuke_remote", "wand_of_illusion" -> true;
+            default -> false;
+        };
+    }
+
+    private void upgrade(Player player, int slot) {
+        if (slot < 0 || slot >= player.getInventory().getSize()) return;
+        var item = player.getInventory().getItem(slot);
+        if (!oldWeapon(item)) return;
+        String id = item.getPersistentDataContainer().get(weapon, PersistentDataType.STRING);
+        var reference = switch (id) {
+            case "echo" -> WeaponFactory.getEcho();
+            case "eclipse" -> WeaponFactory.getEclipse();
+            case "striker" -> WeaponFactory.getStriker();
+            case "nuke_remote" -> WeaponFactory.getNukeRemote();
+            case "wand_of_illusion" -> WeaponFactory.getWandOfIllusion();
+            default -> throw new IllegalStateException(id);
+        };
+        var template = reference.getItemMeta();
+        if (id.equals("wand_of_illusion")) item = item.withType(Material.TRIDENT);
+        item.editMeta(meta -> {
+            meta.lore(template.lore());
+            if (id.equals("wand_of_illusion")) meta.setAttributeModifiers(template.getAttributeModifiers());
+            meta.getPersistentDataContainer().set(revision, PersistentDataType.INTEGER, 1);
+        });
+        player.getInventory().setItem(slot, item);
+    }
+
+    public void upgradeInventory(Player player) {
+        for (int i = 0; i < player.getInventory().getSize(); i++) upgrade(player, i);
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        upgradeInventory(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onSlot(PlayerInventorySlotChangeEvent event) {
+        if (!oldWeapon(event.getNewItemStack())) return;
+        plugin.getServer().getScheduler().runTask(plugin, () -> upgrade(event.getPlayer(), event.getSlot()));
+    }
+}

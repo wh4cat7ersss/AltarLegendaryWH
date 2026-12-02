@@ -13,8 +13,12 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public final class NukeRemoteListener implements Listener {
     private final AltarLegendaryWH plugin;
+    private final Set<NukeCountdownTask> countdowns = new HashSet<>();
     private final AbilityCooldowns cooldowns;
     private final AbilityEffects effects;
 
@@ -47,6 +51,13 @@ public final class NukeRemoteListener implements Listener {
         if (!effects.allowed(player, position) || !cooldowns.use(player, "nuke-remote.cooldown", 600)) return;
         String coords = position.getWorld().getName() + " (" + block.getX() + ", " + block.getY() + ", " + block.getZ() + ")";
         int countdown = Math.clamp(plugin.getWeaponsConfig().getInt("nuke-remote.countdown", 30), 1, 300);
-        new NukeCountdownTask(plugin, effects, player, position, coords, countdown).runTaskTimer(plugin, 0, 20);
+        var task = new NukeCountdownTask(plugin, effects, player, position, coords, countdown, countdowns::remove);
+        countdowns.add(task);
+        task.runTaskTimer(plugin, 0, 20);
+    }
+
+    public void cleanup() {
+        countdowns.forEach(NukeCountdownTask::clearVisuals);
+        countdowns.clear();
     }
 }

@@ -247,7 +247,7 @@ crazy-slots:
     - "windweaver"
     - "wither_blade"
 
-# Cooldowns are in seconds. Impacts damage entities and preserve terrain.
+# Cooldowns are in seconds.
 wand-of-illusion:
   transform: {cooldown: 2}
   power: {cooldown: 15}
@@ -255,9 +255,9 @@ echo:
   blast: {cooldown: 40}
   shriek: {cooldown: 60}
 eclipse:
-  inferno: {cooldown: 30}
+  inferno: {cooldown: 40}
   leap: {cooldown: 30}
-  stars: {cooldown: 30}
+  stars: {cooldown: 40}
   shadows: {cooldown: 30}
 striker:
   stab: {cooldown: 60}

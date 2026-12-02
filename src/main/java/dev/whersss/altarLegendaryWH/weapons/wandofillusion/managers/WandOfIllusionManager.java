@@ -5,6 +5,8 @@ import dev.whersss.altarLegendaryWH.managers.PlayerVisibilityManager;
 import dev.whersss.altarLegendaryWH.utils.AbilityCooldowns;
 import dev.whersss.altarLegendaryWH.utils.AbilityEffects;
 import dev.whersss.altarLegendaryWH.utils.WeaponFactory;
+import com.destroystokyo.paper.profile.ProfileProperty;
+import org.bukkit.persistence.PersistentDataContainer;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -65,9 +67,20 @@ public final class WandOfIllusionManager {
         if (!WeaponFactory.isAltarWeapon(item, "wand_of_illusion")) return;
         var meta = item.getItemMeta();
         meta.getPersistentDataContainer().set(formKey, PersistentDataType.STRING, victim.getType().name());
-        if (victim instanceof Player target) meta.getPersistentDataContainer().set(skinKey, PersistentDataType.STRING, target.getUniqueId().toString());
-        else meta.getPersistentDataContainer().remove(skinKey);
+        var data = meta.getPersistentDataContainer();
+        for (String key : List.of("illusion_name", "illusion_texture", "illusion_signature")) data.remove(new NamespacedKey(plugin, key));
+        data.remove(skinKey);
+        if (victim instanceof Player target) {
+            data.set(skinKey, PersistentDataType.STRING, target.getUniqueId().toString());
+            data.set(new NamespacedKey(plugin, "illusion_name"), PersistentDataType.STRING, target.getName());
+            for (var property : target.getPlayerProfile().getProperties()) {
+                if (!property.getName().equals("textures")) continue;
+                data.set(new NamespacedKey(plugin, "illusion_texture"), PersistentDataType.STRING, property.getValue());
+                if (property.getSignature() != null) data.set(new NamespacedKey(plugin, "illusion_signature"), PersistentDataType.STRING, property.getSignature());
+            }
+        }
         item.setItemMeta(meta);
+        player.getInventory().setItemInMainHand(item);
         clear(player);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1, 1.4f);
         player.sendActionBar(Component.text(plugin.tr("Облик сохранён: ", "Form captured: ")).append(victim.name()));
@@ -81,25 +94,21 @@ public final class WandOfIllusionManager {
             player.sendActionBar(Component.text(plugin.tr("Победи моба жезлом, чтобы сохранить облик.", "Defeat a mob with the wand to capture its form.")));
             return false;
         }
-        var type = EntityType.valueOf(stored);
-        if (forms.containsKey(player.getUniqueId())) {
-            power(player, type);
-            return true;
-        }
+        if (forms.containsKey(player.getUniqueId())) return true;
         if (!cooldowns.use(player, "wand-of-illusion.transform.cooldown", 2)) return true;
-        var world = player.getWorld();
-        ItemStack wand = item.clone();
-        String skin = data.get(skinKey, PersistentDataType.STRING);
-        player.playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_PREPARE_MIRROR, 1, 1);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline() || player.getWorld() != world || !effects.allowed(player, player.getLocation())
-                    || !wand.equals(player.getInventory().getItemInMainHand()) || forms.containsKey(player.getUniqueId())) return;
-            transform(player, type, skin);
-        }, 20);
+        player.getWorld().spawnParticle(Particle.SQUID_INK, player.getEyeLocation(), 24, 0.35, 0.6, 0.35, 0.05);
+        transform(player, EntityType.valueOf(stored), data);
         return true;
     }
 
-    private void transform(Player player, EntityType type, String skin) {
+    public void useFormPower(Player player, ItemStack wand) {
+        if (!forms.containsKey(player.getUniqueId()) || !effects.allowed(player, player.getLocation())) return;
+        String form = wand.getItemMeta().getPersistentDataContainer().get(formKey, PersistentDataType.STRING);
+        if (form != null) power(player, EntityType.valueOf(form));
+    }
+
+    private void transform(Player player, EntityType type, PersistentDataContainer data) {
+        String skin = data.get(skinKey, PersistentDataType.STRING);
         Class<? extends Entity> cls = type.getEntityClass();
         boolean useMob = cls != null && Mob.class.isAssignableFrom(cls) && type.isSpawnable()
                 && type != EntityType.ENDER_DRAGON && type != EntityType.WITHER;
@@ -117,14 +126,26 @@ public final class WandOfIllusionManager {
                 prepare(player, model);
                 model.setDescription(null);
                 if (skin != null) {
-                    model.setProfile(ResolvableProfile.resolvableProfile().uuid(UUID.fromString(skin)).build());
+                    var profile = ResolvableProfile.resolvableProfile().uuid(UUID.fromString(skin));
+                    String name = data.get(new NamespacedKey(plugin, "illusion_name"), PersistentDataType.STRING);
+                    String texture = data.get(new NamespacedKey(plugin, "illusion_texture"), PersistentDataType.STRING);
+                    if (name != null) {
+                        profile.name(name);
+                        model.customName(Component.text(name));
+                        model.setCustomNameVisible(true);
+                    }
+                    if (texture != null) {
+                        String signature = data.get(new NamespacedKey(plugin, "illusion_signature"), PersistentDataType.STRING);
+                        profile.addProperty(new ProfileProperty("textures", texture, signature));
+                    }
+                    model.setProfile(profile.build());
                 } else if (type == EntityType.ENDER_DRAGON || type == EntityType.WITHER) {
                     model.getEquipment().setHelmet(new ItemStack(type == EntityType.WITHER ? Material.WITHER_SKELETON_SKULL : Material.DRAGON_HEAD));
                 }
             });
         }
         forms.put(player.getUniqueId(), avatar);
-        player.hideEntity(plugin, avatar);
+        player.sendActionBar(Component.text(plugin.tr("Облик принят: ", "Disguised as: ")).append(avatar.name()));
         visibility.setDisguised(player, true);
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 1, 1);
     }
@@ -155,6 +176,15 @@ public final class WandOfIllusionManager {
                 }
                 player.getWorld().playSound(position, Sound.ENTITY_ENDERMAN_TELEPORT, 1, 1);
             }
+            case SQUID, GLOW_SQUID, DOLPHIN, TURTLE, COD, SALMON -> {
+                player.addPotionEffect(new PotionEffect(PotionEffectType.DOLPHINS_GRACE, 120, 0));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.WATER_BREATHING, 200, 0));
+                player.getWorld().spawnParticle(Particle.BUBBLE_POP, position, 28, 0.5, 0.5, 0.5, 0.08);
+            }
+            case SPIDER, CAVE_SPIDER, RABBIT, SLIME -> {
+                player.setVelocity(position.getDirection().multiply(0.9).setY(0.85));
+                player.getWorld().playSound(position, Sound.ENTITY_SLIME_JUMP, 1, 1);
+            }
             case CREEPER -> effects.burst(player, position, 5, 8);
             case WARDEN, ELDER_GUARDIAN, GUARDIAN -> {
                 player.getWorld().playSound(position, Sound.ENTITY_WARDEN_SONIC_BOOM, 1, 1);
@@ -184,8 +214,22 @@ public final class WandOfIllusionManager {
             var avatar = forms.get(id);
             if (player == null) { forms.remove(id).remove(); continue; }
             if (!avatar.isValid() || player.isDead() || avatar.getWorld() != player.getWorld()
-                    || !WeaponFactory.isAltarWeapon(player.getInventory().getItemInMainHand(), "wand_of_illusion")) clear(player);
-            else avatar.teleport(player.getLocation());
+                    || !WeaponFactory.isAltarWeapon(player.getInventory().getItemInMainHand(), "wand_of_illusion")
+                    && !WeaponFactory.isAltarWeapon(player.getInventory().getItemInOffHand(), "wand_of_illusion")) clear(player);
+            else {
+                avatar.teleport(player.getLocation());
+                // Keep the avatar visible in third person. The brief effect also expires if the server stops.
+                var invisibility = player.getPotionEffect(PotionEffectType.INVISIBILITY);
+                if (invisibility == null || invisibility.getDuration() <= 4 && !invisibility.isInfinite()) {
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 8, 0, false, false, false));
+                }
+                if (avatar instanceof Mannequin mannequin) {
+                    mannequin.setSneaking(player.isSneaking());
+                    mannequin.getEquipment().setArmorContents(player.getInventory().getArmorContents());
+                    mannequin.getEquipment().setItemInMainHand(player.getInventory().getItemInMainHand());
+                    mannequin.getEquipment().setItemInOffHand(player.getInventory().getItemInOffHand());
+                }
+            }
         }
     }
 

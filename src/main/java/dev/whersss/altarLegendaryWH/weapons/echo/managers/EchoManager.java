@@ -6,14 +6,11 @@ import dev.whersss.altarLegendaryWH.utils.AbilityEffects;
 import dev.whersss.altarLegendaryWH.weapons.echo.tasks.EchoProjectileTask;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Particle;
+import dev.whersss.altarLegendaryWH.weapons.echo.tasks.EchoShriekTask;
 import org.bukkit.Sound;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 public final class EchoManager {
@@ -36,17 +33,7 @@ public final class EchoManager {
         if (player.isSneaking()) {
             if (!cooldowns.use(player, "echo.shriek.cooldown", 60)) return;
             player.getWorld().playSound(player.getLocation(), Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, 1.5f, 0.9f);
-            player.getWorld().spawnParticle(Particle.SONIC_BOOM, player.getEyeLocation(), 1);
-            for (LivingEntity target : player.getWorld().getNearbyLivingEntities(player.getLocation(), 12)) {
-                double d = target.getLocation().distanceSquared(player.getLocation());
-                if (d > 144 || !effects.enemy(player, target)) continue;
-                target.removePotionEffect(PotionEffectType.INVISIBILITY);
-                target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 200, 0));
-                if (d <= 49) {
-                    target.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 200, 0));
-                    target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 200, 1));
-                }
-            }
+            new EchoShriekTask(player, effects).runTaskTimer(plugin, 0, 1);
             return;
         }
         if (!cooldowns.use(player, "echo.blast.cooldown", 40)) return;
@@ -64,6 +51,7 @@ public final class EchoManager {
             });
             plugin.getVisualCleanupManager().track(blade);
             world.playSound(position, Sound.ENTITY_WARDEN_SONIC_BOOM, 1, 1);
+            player.setVelocity(direction.clone().multiply(-0.8).setY(0.25));
             new EchoProjectileTask(plugin, effects, player, blade, position, direction).runTaskTimer(plugin, 0, 1);
         }, 30);
     }

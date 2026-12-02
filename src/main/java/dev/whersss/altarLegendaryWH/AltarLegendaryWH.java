@@ -236,6 +236,9 @@ public class AltarLegendaryWH extends JavaPlugin {
             friendCmd.setTabCompleter(new FriendListTabCompleter(this));
         }
 
+        var weaponUpgrades = new dev.whersss.altarLegendaryWH.listeners.WeaponUpgradeListener(this);
+        getServer().getPluginManager().registerEvents(weaponUpgrades, this);
+        getServer().getOnlinePlayers().forEach(weaponUpgrades::upgradeInventory);
         getServer().getPluginManager().registerEvents(visibilityManager, this);
         getServer().getPluginManager().registerEvents(new EchoListener(echoManager), this);
         getServer().getPluginManager().registerEvents(new EclipseListener(eclipseManager), this);
@@ -448,6 +451,8 @@ public class AltarLegendaryWH extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        dev.whersss.altarLegendaryWH.utils.OrbitalCraterTask.releaseTickets(this);
+        if (nukeRemoteListener != null) nukeRemoteListener.cleanup();
         if (wandOfIllusionManager != null) wandOfIllusionManager.cleanup();
         if (visibilityManager != null) visibilityManager.cleanup();
         if (boneCooldownManager != null) boneCooldownManager.removeAllBars();

@@ -6,11 +6,11 @@ Give your SMP a reason to explore an ancient city, hunt a Wither, or trade for t
 
 | Weapon | What it does |
 | --- | --- |
-| **Wand of Illusion** | Defeat a creature with the wand to capture its form. Right-click to transform and use its power. Sneak and left-click to return to normal. |
-| **Echo** | Throw a spinning blade after a Warden sonic charge. Its alternate shriek reveals nearby enemies and inflicts Darkness and Slowness at close range. |
-| **Eclipse** | By day, unleash a solar blast or leap. By night, fire a beam of stars or disappear briefly. |
-| **Striker** | Switch between a piercing column and a volley of orbital strikes. Your arrow marks the impact point. |
-| **Nuke Remote** | Mark a block up to 100 blocks away. Everyone sees the target coordinates and a countdown before the area takes damage. The blast preserves the terrain. |
+| **Wand of Illusion** | Capture a mob or player's form by killing them with the wand. Draw and release it to transform, press F to use the form's power, or sneak and left-click to step out of the disguise. |
+| **Echo** | Launch Echo through enemies and blocks with a Warden sonic boom. Its expanding shriek blinds, slows and darkens enemies within 7 blocks and reveals targets out to 16. |
+| **Eclipse** | By day, ignite the terrain in a sphere of flame or dash with a golden star trail. By night, launch exploding stars or disappear in smoke for four seconds. |
+| **Striker** | Use F to select a drilling shot or an orbital barrage. Shoot an arrow to mark the impact point. Both shots destroy terrain. |
+| **Nuke Remote** | Aim at a block and press F. The server sees the coordinates, players in range get a warning bar, and an orbital charge descends. Impact deals lethal damage and carves a crater. |
 
 The full arsenal also includes Bone Blade, Withered Bone Blade, BloodLust, Frost Scythe, Vulcan’s Crossbow, Pure Blade, Nightpiercer, Shadow Blade, Cutlass, Knightfall, Earth Gauntlet, Pale Gun, Windweaver, Hyperion, Paladin’s Battle Axe and Crazy Slots. Each weapon lists its controls in its lore.
 

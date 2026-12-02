@@ -1,15 +1,21 @@
 package dev.whersss.altarLegendaryWH.utils;
 
 import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
+import org.bukkit.ExplosionResult;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.block.Block;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.util.Vector;
+
+import java.util.List;
 
 public final class AbilityEffects {
     private final AltarLegendaryWH plugin;
@@ -29,6 +35,17 @@ public final class AbilityEffects {
         if (!(target instanceof Player other)) return true;
         return other.getGameMode() != GameMode.SPECTATOR && other.getGameMode() != GameMode.CREATIVE
                 && !plugin.getFriendManager().isFriend(player.getUniqueId(), other.getUniqueId());
+    }
+
+    /** Give region and explosion listeners the same opportunity to filter a scripted impact. */
+    public void breakBlocks(Player caster, Location origin, List<Block> blocks) {
+        blocks.removeIf(block -> block.getType().isAir() || block.getType().getHardness() < 0
+                || !plugin.getWorldGuardManager().isLocationAllowed(block.getLocation(), caster));
+        if (blocks.isEmpty()) return;
+        var event = new EntityExplodeEvent(caster, origin, blocks, 0, ExplosionResult.DESTROY);
+        if (event.callEvent()) {
+            for (var block : event.blockList()) block.setType(Material.AIR, false);
+        }
     }
 
     public void burst(Player player, Location center, double radius, double damage) {

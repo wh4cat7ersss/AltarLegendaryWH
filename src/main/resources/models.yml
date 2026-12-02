@@ -121,7 +121,7 @@ weapons:
     tooltip-style: "minecraft:gold"
 
   wand_of_illusion:
-    material: "NETHERITE_SWORD"
+    material: "TRIDENT"
     custom-model-data: 2
     item-model: "altar:wand_of_illusion"
     tooltip-style: "minecraft:pure"

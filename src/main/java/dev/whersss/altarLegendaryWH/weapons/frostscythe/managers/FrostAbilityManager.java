@@ -235,7 +235,7 @@ public class FrostAbilityManager {
                         if (indexToLaunch < 3) {
                             BlockDisplay blockToLaunch = iceBlocks.get(indexToLaunch);
                             if (blockToLaunch.isValid()) {
-                                launchIceMissile(p, blockToLaunch, targetOffsets[indexToLaunch]);
+                                launchIceMissile(p, blockToLaunch);
                             }
                         } else {
                             this.cancel();
@@ -247,48 +247,43 @@ public class FrostAbilityManager {
         }.runTaskTimer(plugin, 0, 1);
     }
 
-    private void launchIceMissile(Player p, BlockDisplay block, Vector offset) {
+    private void launchIceMissile(Player p, BlockDisplay block) {
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_WITCH_THROW, 1.0f, 1.0f);
 
         final float rotX = (ThreadLocalRandom.current().nextFloat() * 0.6f + 0.2f) * (ThreadLocalRandom.current().nextBoolean() ? 1 : -1);
         final float rotY = (ThreadLocalRandom.current().nextFloat() * 0.6f + 0.2f) * (ThreadLocalRandom.current().nextBoolean() ? 1 : -1);
         final float rotZ = (ThreadLocalRandom.current().nextFloat() * 0.6f + 0.2f) * (ThreadLocalRandom.current().nextBoolean() ? 1 : -1);
 
-        final double speed = plugin.getWeaponsConfig().getDouble("frost-scythe.ice-command.speed", 1.25);
+        double configuredSpeed = plugin.getWeaponsConfig().getDouble("frost-scythe.ice-command.speed", 1.25);
+        final double speed = Double.isFinite(configuredSpeed) && configuredSpeed > 0 ? configuredSpeed : 1.25;
+        final double range = plugin.getWeaponsConfig().getDouble("frost-scythe.ice-command.radius", 50.0);
+        block.setTeleportDuration(1);
 
         new BukkitRunnable() {
-            int life = 0;
             double distanceTraveled = 0;
 
             @Override
             public void run() {
-                if (!p.isOnline() || p.isDead() || life > 200 || !block.isValid() || distanceTraveled >= 50.0) {
+                if (!p.isOnline() || p.isDead() || p.getWorld() != block.getWorld() || !block.isValid() || distanceTraveled >= range) {
                     breakIce(block.getLocation());
+                    plugin.getVisualCleanupManager().untrack(block);
                     block.remove();
                     this.cancel();
                     return;
                 }
 
-                distanceTraveled += speed;
-
-                Vector dynamicDir = p.getEyeLocation().getDirection();
-                if (dynamicDir.lengthSquared() < 1e-4 || Double.isNaN(dynamicDir.getX())) {
-                    dynamicDir = new Vector(0, 0, 1);
-                } else {
-                    dynamicDir.normalize();
+                double step = Math.min(range - distanceTraveled, speed);
+                Vector direction = p.getEyeLocation().getDirection().normalize();
+                Location previous = block.getLocation();
+                Location current = previous.clone().add(direction.clone().multiply(step));
+                if (!current.isChunkLoaded() || previous.getWorld().rayTraceBlocks(previous, direction, step) != null) {
+                    breakIce(previous);
+                    plugin.getVisualCleanupManager().untrack(block);
+                    block.remove();
+                    cancel();
+                    return;
                 }
-
-                Vector dynamicRight = dynamicDir.clone().crossProduct(new Vector(0, 1, 0));
-                if (dynamicRight.lengthSquared() < 1e-4 || Double.isNaN(dynamicRight.getX())) {
-                    dynamicRight = new Vector(1, 0, 0);
-                } else {
-                    dynamicRight.normalize();
-                }
-
-                Location current = p.getLocation().clone()
-                        .add(dynamicRight.clone().multiply(offset.getX()))
-                        .add(0, offset.getY(), 0)
-                        .add(dynamicDir.clone().multiply(offset.getZ() + distanceTraveled));
+                distanceTraveled += step;
 
                 block.setInterpolationDelay(0);
                 block.setInterpolationDuration(1);
@@ -310,6 +305,7 @@ public class FrostAbilityManager {
                 if (current.getBlock().getType().isSolid()
                         || (plugin.getWorldGuardManager() != null && !plugin.getWorldGuardManager().isLocationAllowed(current, p))) {
                     breakIce(current);
+                    plugin.getVisualCleanupManager().untrack(block);
                     block.remove();
                     this.cancel();
                     return;
@@ -330,12 +326,12 @@ public class FrostAbilityManager {
                         breakIce(current);
                         CombatUtils.runSyntheticDamage(() -> victim.damage(plugin.getWeaponsConfig().getDouble("frost-scythe.ice-command.damage", 15.0), p));
                         applyFreeze(p, victim, 5, 2);
+                        plugin.getVisualCleanupManager().untrack(block);
                         block.remove();
                         this.cancel();
                         return;
                     }
                 }
-                life++;
             }
         }.runTaskTimer(plugin, 0, 1);
     }

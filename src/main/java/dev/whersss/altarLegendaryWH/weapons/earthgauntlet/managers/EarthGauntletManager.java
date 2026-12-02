@@ -67,6 +67,14 @@ public class EarthGauntletManager implements Listener {
         }
     }
 
+    private void emitWitchBurst(Location origin) {
+        for (int i = 0; i < 32; i++) {
+            double angle = 2 * Math.PI * i / 32;
+            origin.getWorld().spawnParticle(Particle.WITCH, origin, 0, Math.cos(angle),
+                    random.nextDouble() * 0.6, Math.sin(angle), 0.18);
+        }
+    }
+
     public void activateMeteorStrike(Player p) {
         if (bossBarManager.isOnCooldown(p, "MeteorStrike")) return;
         if (activeMeteorStrikes.containsKey(p.getUniqueId())) return;
@@ -74,7 +82,7 @@ public class EarthGauntletManager implements Listener {
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_EVOKER_PREPARE_ATTACK, 1f, 1f);
         p.getWorld().spawnParticle(Particle.FIREWORK, p.getLocation().add(0, 1, 0), 10, 0.5, 0.5, 0.5, 0.1);
         p.getWorld().spawnParticle(Particle.BLOCK, p.getLocation().add(0, 1, 0), 20, 0.5, 1.0, 0.5, 1.0, packedMudBlockData);
-        p.getWorld().spawnParticle(Particle.DRAGON_BREATH, p.getLocation().add(0, 1, 0), 50, 1.0, 1.0, 1.0, 0.05, 1.0f);
+        emitWitchBurst(p.getLocation().add(0, 1, 0));
 
         int activeWindow = plugin.getWeaponsConfig().getInt("earth-gauntlet.meteor_strike.active_window", 30);
         bossBarManager.setActiveBar(p, "MeteorStrikeActive", plugin.tr("§a§lмᴇᴛᴇориᴛный удᴀр", "§a§lᴍᴇᴛᴇᴏʀ sᴛʀɪᴋᴇ"), activeWindow);
@@ -92,7 +100,6 @@ public class EarthGauntletManager implements Listener {
 
                 p.getWorld().spawnParticle(Particle.FIREWORK, p.getLocation().add(0, 1, 0), 1, 0.3, 0.5, 0.3, 0.0);
                 p.getWorld().spawnParticle(Particle.BLOCK, p.getLocation().add(0, 1, 0), 3, 0.3, 0.5, 0.3, 0.5, packedMudBlockData);
-                p.getWorld().spawnParticle(Particle.DRAGON_BREATH, p.getLocation().add(0, 1, 0), 5, 0.5, 0.5, 0.5, 0.01, 1.0f);
 
                 ticks++;
             }
@@ -118,7 +125,7 @@ public class EarthGauntletManager implements Listener {
         } catch (Exception ex) {
             attacker.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, victim.getLocation().add(0, 1, 0), 1, 0, 0, 0, 0);
         }
-        attacker.getWorld().spawnParticle(Particle.DRAGON_BREATH, victim.getLocation().add(0, 1, 0), 80, 1.0, 1.0, 1.0, 0.1, 1.0f);
+        emitWitchBurst(victim.getLocation().add(0, 1, 0));
 
         double dmg = plugin.getWeaponsConfig().getDouble("earth-gauntlet.meteor_strike.damage", 4.0);
         plugin.getCleanDamageManager().apply(victim, attacker, dmg);
