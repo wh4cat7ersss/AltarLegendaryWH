@@ -52,7 +52,7 @@ public final class AbilityCooldowns {
         if (duration > 0) {
             BossBar bar = null;
             if (visible) {
-                bar = TextUtils.bossBar("§e§l" + title(configPath), BarColor.YELLOW, BarStyle.SOLID);
+                bar = TextUtils.bossBar("§e" + title(configPath), BarColor.YELLOW, BarStyle.SOLID);
                 bar.addPlayer(player);
             }
             timers.put(key, new Timer(now + duration, duration, bar));

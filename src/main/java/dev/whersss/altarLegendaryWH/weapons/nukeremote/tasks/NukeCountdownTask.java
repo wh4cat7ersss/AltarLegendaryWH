@@ -80,7 +80,7 @@ public final class NukeCountdownTask extends BukkitRunnable {
             world.playSound(position, Sound.ENTITY_ELDER_GUARDIAN_CURSE, 2, 1.4f);
         }
         warning.setProgress((double) left / countdown);
-        warning.setTitle("§e§l" + plugin.tr("ᴛы ʙ зонᴇ орбиᴛᴀльного удᴀрᴀ", "ʏᴏᴜ ᴀʀᴇ ɪɴ ᴛʜᴇ sᴛʀɪᴋᴇ ʀᴀᴅɪᴜs") + " · " + left + plugin.tr("с", "s"));
+        warning.setTitle("§e" + plugin.tr("ᴛы ʙ зонᴇ орбиᴛᴀльного удᴀрᴀ", "ʏᴏᴜ ᴀʀᴇ ɪɴ ᴛʜᴇ sᴛʀɪᴋᴇ ʀᴀᴅɪᴜs") + " · " + left + plugin.tr("с", "s"));
         for (var viewer : Bukkit.getOnlinePlayers()) {
             if (viewer.getWorld() == world && viewer.getLocation().distanceSquared(position) <= radius * radius) warning.addPlayer(viewer);
             else warning.removePlayer(viewer);

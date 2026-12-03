@@ -12,9 +12,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.regex.Pattern;
 
 final class ShadowBossBar implements org.bukkit.boss.BossBar {
 
+    private static final Pattern BOLD_CODE = Pattern.compile("(?i)[§&]l");
     private static final Set<ShadowBossBar> ACTIVE_BARS = Collections.newSetFromMap(new WeakHashMap<>());
     private static final boolean IS_PAPER_AUDIENCE;
 
@@ -38,13 +40,13 @@ final class ShadowBossBar implements org.bukkit.boss.BossBar {
     private boolean visible = true;
 
     ShadowBossBar(String title, BarColor color, BarStyle style) {
-        this.title = title;
+        this.title = BOLD_CODE.matcher(title).replaceAll("");
         this.color = color;
         this.style = style;
-        this.delegate = BossBar.bossBar(TextUtils.legacy(title), 1.0f, adventureColor(color), adventureOverlay(style));
+        this.delegate = BossBar.bossBar(TextUtils.legacy(this.title), 1.0f, adventureColor(color), adventureOverlay(style));
         org.bukkit.boss.BossBar fb = null;
         try {
-            fb = org.bukkit.Bukkit.createBossBar(title, color, style);
+            fb = org.bukkit.Bukkit.createBossBar(this.title, color, style);
         } catch (Throwable ignored) {
         }
         this.bukkitFallback = fb;
@@ -58,11 +60,11 @@ final class ShadowBossBar implements org.bukkit.boss.BossBar {
 
     @Override
     public void setTitle(String title) {
-        this.title = title;
-        delegate.name(TextUtils.legacy(title));
+        this.title = BOLD_CODE.matcher(title).replaceAll("");
+        delegate.name(TextUtils.legacy(this.title));
         if (bukkitFallback != null) {
             try {
-                bukkitFallback.setTitle(title);
+                bukkitFallback.setTitle(this.title);
             } catch (Throwable ignored) {
             }
         }
