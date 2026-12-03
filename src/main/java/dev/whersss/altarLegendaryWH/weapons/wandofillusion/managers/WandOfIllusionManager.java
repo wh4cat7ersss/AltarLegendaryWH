@@ -7,19 +7,18 @@ import dev.whersss.altarLegendaryWH.utils.AbilityEffects;
 import dev.whersss.altarLegendaryWH.utils.WeaponFactory;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import org.bukkit.persistence.PersistentDataContainer;
-import io.papermc.paper.datacomponent.item.ResolvableProfile;
+import com.destroystokyo.paper.profile.PlayerProfile;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Mannequin;
-import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -39,7 +38,7 @@ public final class WandOfIllusionManager {
     private final NamespacedKey formKey;
     private final NamespacedKey skinKey;
     private final NamespacedKey avatarKey;
-    private final Map<UUID, LivingEntity> forms = new HashMap<>();
+    private final Map<UUID, IllusionForm> forms = new HashMap<>();
 
     public WandOfIllusionManager(AltarLegendaryWH plugin, PlayerVisibilityManager visibility) {
         this.plugin = plugin;
@@ -52,7 +51,7 @@ public final class WandOfIllusionManager {
     }
 
     public void start() {
-        Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1, 2);
+        Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1, 1);
     }
 
     public void resetCooldowns(Player player) {
@@ -70,6 +69,10 @@ public final class WandOfIllusionManager {
         var data = meta.getPersistentDataContainer();
         for (String key : List.of("illusion_name", "illusion_texture", "illusion_signature")) data.remove(new NamespacedKey(plugin, key));
         data.remove(skinKey);
+        data.set(new NamespacedKey(plugin, "illusion_width"), PersistentDataType.FLOAT, (float) victim.getWidth());
+        data.set(new NamespacedKey(plugin, "illusion_height"), PersistentDataType.FLOAT, (float) victim.getHeight());
+        if (victim.customName() != null) data.set(new NamespacedKey(plugin, "illusion_name"), PersistentDataType.STRING,
+                PlainTextComponentSerializer.plainText().serialize(victim.customName()));
         if (victim instanceof Player target) {
             data.set(skinKey, PersistentDataType.STRING, target.getUniqueId().toString());
             data.set(new NamespacedKey(plugin, "illusion_name"), PersistentDataType.STRING, target.getName());
@@ -83,7 +86,7 @@ public final class WandOfIllusionManager {
         player.getInventory().setItemInMainHand(item);
         clear(player);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1, 1.4f);
-        player.sendActionBar(Component.text(plugin.tr("Облик сохранён: ", "Form captured: ")).append(victim.name()));
+        player.sendActionBar(message(plugin.tr("Облик сохранён", "Form captured"), victim.name()));
     }
 
     public boolean use(Player player, ItemStack item) {
@@ -91,7 +94,7 @@ public final class WandOfIllusionManager {
         var data = item.getItemMeta().getPersistentDataContainer();
         String stored = data.get(formKey, PersistentDataType.STRING);
         if (stored == null) {
-            player.sendActionBar(Component.text(plugin.tr("Победи моба жезлом, чтобы сохранить облик.", "Defeat a mob with the wand to capture its form.")));
+            player.sendActionBar(Component.text(plugin.tr("Победи моба или игрока жезлом, чтобы сохранить облик.", "Defeat a mob or player with the wand to capture their form."), NamedTextColor.GOLD));
             return false;
         }
         if (forms.containsKey(player.getUniqueId())) return true;
@@ -101,61 +104,85 @@ public final class WandOfIllusionManager {
         return true;
     }
 
-    public void useFormPower(Player player, ItemStack wand) {
+    public void useFormPower(Player player) {
         if (!forms.containsKey(player.getUniqueId()) || !effects.allowed(player, player.getLocation())) return;
-        String form = wand.getItemMeta().getPersistentDataContainer().get(formKey, PersistentDataType.STRING);
-        if (form != null) power(player, EntityType.valueOf(form));
+        power(player, forms.get(player.getUniqueId()).type);
+    }
+
+    private static Component message(String title, Component name) {
+        return Component.text("✦ ", NamedTextColor.GOLD).append(Component.text(title + " ", NamedTextColor.LIGHT_PURPLE))
+                .append(name.color(NamedTextColor.YELLOW));
+    }
+
+    private PlayerProfile skin(PersistentDataContainer data) {
+        UUID captured = UUID.fromString(data.get(skinKey, PersistentDataType.STRING));
+        // Vanilla picks an unskinned player's default from UUID.hashCode(). Preserve that hash while giving
+        // this unlisted client profile a separate ID and team entry from the actual player.
+        long salt = UUID.randomUUID().getLeastSignificantBits() & 0x3fffffffffff0fffL;
+        UUID id = new UUID(captured.getMostSignificantBits() ^ salt, captured.getLeastSignificantBits() ^ salt);
+        PlayerProfile skin = Bukkit.createProfileExact(id, "alw" + id.toString().replace("-", "").substring(0, 13));
+        String texture = data.get(new NamespacedKey(plugin, "illusion_texture"), PersistentDataType.STRING);
+        if (texture != null) {
+            String signature = data.get(new NamespacedKey(plugin, "illusion_signature"), PersistentDataType.STRING);
+            skin.setProperty(new ProfileProperty("textures", texture, signature));
+        }
+        return skin;
     }
 
     private void transform(Player player, EntityType type, PersistentDataContainer data) {
-        String skin = data.get(skinKey, PersistentDataType.STRING);
-        Class<? extends Entity> cls = type.getEntityClass();
-        boolean useMob = cls != null && Mob.class.isAssignableFrom(cls) && type.isSpawnable()
-                && type != EntityType.ENDER_DRAGON && type != EntityType.WITHER;
-        LivingEntity avatar;
-        if (useMob) {
-            avatar = player.getWorld().spawn(player.getLocation(), cls.asSubclass(Mob.class), mob -> {
-                mob.setAware(false);
-                mob.setSilent(true);
-                mob.setAI(false);
-                mob.setCanPickupItems(false);
-                prepare(player, mob);
-            });
-        } else {
-            avatar = player.getWorld().spawn(player.getLocation(), Mannequin.class, model -> {
-                prepare(player, model);
-                model.setDescription(null);
-                if (skin != null) {
-                    var profile = ResolvableProfile.resolvableProfile().uuid(UUID.fromString(skin));
-                    String name = data.get(new NamespacedKey(plugin, "illusion_name"), PersistentDataType.STRING);
-                    String texture = data.get(new NamespacedKey(plugin, "illusion_texture"), PersistentDataType.STRING);
-                    if (name != null) {
-                        profile.name(name);
-                        model.customName(Component.text(name));
-                        model.setCustomNameVisible(true);
-                    }
-                    if (texture != null) {
-                        String signature = data.get(new NamespacedKey(plugin, "illusion_signature"), PersistentDataType.STRING);
-                        profile.addProperty(new ProfileProperty("textures", texture, signature));
-                    }
-                    model.setProfile(profile.build());
-                } else if (type == EntityType.ENDER_DRAGON || type == EntityType.WITHER) {
-                    model.getEquipment().setHelmet(new ItemStack(type == EntityType.WITHER ? Material.WITHER_SKELETON_SKULL : Material.DRAGON_HEAD));
-                }
-            });
+        String name = data.get(new NamespacedKey(plugin, "illusion_name"), PersistentDataType.STRING);
+        Component title = name == null ? Component.translatable(type.translationKey()) : Component.text(name);
+        try {
+            var appearance = type == EntityType.PLAYER ? skin(data) : null;
+            var form = new IllusionForm(player, type, title, appearance,
+                    data.getOrDefault(new NamespacedKey(plugin, "illusion_width"), PersistentDataType.FLOAT, 0.6f),
+                    data.getOrDefault(new NamespacedKey(plugin, "illusion_height"), PersistentDataType.FLOAT, 1.8f), avatarKey);
+            forms.put(player.getUniqueId(), form);
+            visibility.setDisguised(player, true);
+            player.sendActionBar(message(plugin.tr("Облик принят", "Disguised as"), title));
+            player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 1, 1);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            failed(player, e);
         }
-        forms.put(player.getUniqueId(), avatar);
-        player.sendActionBar(Component.text(plugin.tr("Облик принят: ", "Disguised as: ")).append(avatar.name()));
-        visibility.setDisguised(player, true);
-        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 1, 1);
     }
 
-    private void prepare(Player owner, LivingEntity entity) {
-        entity.setPersistent(false);
-        entity.setGravity(false);
-        entity.setCollidable(false);
-        entity.setSilent(true);
-        entity.getPersistentDataContainer().set(avatarKey, PersistentDataType.STRING, owner.getUniqueId().toString());
+    public void moved(Player owner, Location to) {
+        var form = forms.get(owner.getUniqueId());
+        if (form == null) return;
+        try {
+            form.move(to);
+        } catch (ReflectiveOperationException e) {
+            failed(owner, e);
+        }
+    }
+
+    public void attackDragonPart(Player attacker, int id) {
+        for (var entry : forms.entrySet()) {
+            if (!entry.getValue().isDragonPart(attacker, id)) continue;
+            Player owner = Bukkit.getPlayer(entry.getKey());
+            if (owner == null || owner == attacker || owner.getWorld() != attacker.getWorld()) return;
+            var range = attacker.getAttribute(org.bukkit.attribute.Attribute.ENTITY_INTERACTION_RANGE);
+            double reach = range == null ? 3 : range.getValue();
+            if (owner.getBoundingBox().expand(reach).contains(attacker.getEyeLocation().toVector())
+                    && attacker.hasLineOfSight(owner)) attacker.attack(owner);
+            return;
+        }
+    }
+
+    public void swung(Player owner, boolean offhand) {
+        var form = forms.get(owner.getUniqueId());
+        if (form == null) return;
+        try {
+            form.swing(offhand);
+        } catch (ReflectiveOperationException e) {
+            failed(owner, e);
+        }
+    }
+
+    private void failed(Player owner, Exception cause) {
+        clear(owner);
+        plugin.getLogger().log(java.util.logging.Level.WARNING, "Could not display a captured form", cause);
+        owner.sendActionBar(Component.text(plugin.tr("Не удалось показать облик.", "Could not display the captured form."), NamedTextColor.GOLD));
     }
 
     public UUID getAvatarOwner(Entity entity) {
@@ -203,7 +230,7 @@ public final class WandOfIllusionManager {
     }
 
     public void clear(Player player) {
-        LivingEntity avatar = forms.remove(player.getUniqueId());
+        var avatar = forms.remove(player.getUniqueId());
         if (avatar != null) avatar.remove();
         visibility.setDisguised(player, false);
     }
@@ -213,21 +240,20 @@ public final class WandOfIllusionManager {
             var player = Bukkit.getPlayer(id);
             var avatar = forms.get(id);
             if (player == null) { forms.remove(id).remove(); continue; }
-            if (!avatar.isValid() || player.isDead() || avatar.getWorld() != player.getWorld()
+            if (!avatar.valid(player) || player.isDead()
                     || !WeaponFactory.isAltarWeapon(player.getInventory().getItemInMainHand(), "wand_of_illusion")
                     && !WeaponFactory.isAltarWeapon(player.getInventory().getItemInOffHand(), "wand_of_illusion")) clear(player);
             else {
-                avatar.teleport(player.getLocation());
+                try {
+                    avatar.update(player);
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    failed(player, e);
+                    continue;
+                }
                 // Keep the avatar visible in third person. The brief effect also expires if the server stops.
                 var invisibility = player.getPotionEffect(PotionEffectType.INVISIBILITY);
                 if (invisibility == null || invisibility.getDuration() <= 4 && !invisibility.isInfinite()) {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 8, 0, false, false, false));
-                }
-                if (avatar instanceof Mannequin mannequin) {
-                    mannequin.setSneaking(player.isSneaking());
-                    mannequin.getEquipment().setArmorContents(player.getInventory().getArmorContents());
-                    mannequin.getEquipment().setItemInMainHand(player.getInventory().getItemInMainHand());
-                    mannequin.getEquipment().setItemInOffHand(player.getInventory().getItemInOffHand());
                 }
             }
         }
@@ -235,7 +261,7 @@ public final class WandOfIllusionManager {
 
     public void cleanup() {
         for (Player player : Bukkit.getOnlinePlayers()) clear(player);
-        forms.values().forEach(Entity::remove);
+        forms.values().forEach(IllusionForm::remove);
         forms.clear();
     }
 }

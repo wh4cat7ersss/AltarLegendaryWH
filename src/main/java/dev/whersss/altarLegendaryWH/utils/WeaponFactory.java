@@ -50,6 +50,7 @@ public class WeaponFactory {
         return fallback;
     }
 
+    public static final int CURRENT_LORE_REVISION = 3;
     public static final String ALTAR_WEAPON_KEY = "altar_weapon";
 
     public static void tagWeapon(ItemMeta meta, String weaponId) {
@@ -995,28 +996,28 @@ public class WeaponFactory {
     }
 
     public static ItemStack getEclipse() {
-        return createAltarWeapon("eclipse", gradientTitle("#814718", "#825329", "#46345e", tr("Затмение", "ᴇᴄʟɪᴘsᴇ")),
+        return createAltarWeapon("eclipse", gradientTitle("#FFAA00", "#FFD700", "#FFFFFF", tr("Затмение", "ᴇᴄʟɪᴘsᴇ")),
                 Material.NETHERITE_SWORD, 14, "eclipse", lore(
-                line("&4── [ ДЕНЬ ] ──", "&4── [ DAYTIME ] ──"),
-                line("&4&lСолнечное пекло", "&4&lsᴏʟᴀʀ ɪɴꜰᴇʀɴᴏ"),
-                line("&8[Смена руки]", "&8[OffHand]"),
-                line("&8После короткой задержки выпусти", "&8After a short delay, release a burst"),
-                line("&8вокруг себя огненную сферу.", "&8of solar energy around yourself."),
-                abilityCooldown("eclipse.inferno", 40), blank(),
-                line("&4&lСолнечный рывок", "&4&lsᴏʟᴀʀ ʟᴇᴀᴘ"),
-                line("&8[Shift + Смена руки]", "&8[Crouch+OffHand]"),
-                line("&8Рванись вперёд по следу золотых звёзд.", "&8A blazing leap powered by solar flares."),
+                line("&e── [ ДЕНЬ ] ──", "&e── [ DAYTIME ] ──"),
+                line("&e&lСолнечный рывок", "&e&lsᴏʟᴀʀ ʟᴇᴀᴘ"),
+                line("&6[Смена руки]", "&6[OffHand]"),
+                line("&7Рванись вперёд по следу золотых звёзд.", "&7A blazing leap powered by solar flares."),
                 abilityCooldown("eclipse.leap", 30), blank(),
-                line("&1── [ НОЧЬ ] ──", "&1── [ NIGHTTIME ] ──"),
-                line("&1&lЛунные звёзды", "&1&lᴍᴏᴏɴʟɪᴛ sᴛᴀʀs"),
-                line("&8[Смена руки]", "&8[OffHand]"),
-                line("&8Пошли звёзды туда, куда смотришь.", "&8Throw a barrage of stars where you look."),
-                line("&8При столкновении они взрываются.", "&8Each star explodes on contact."),
+                line("&e&lСолнечное пекло", "&e&lsᴏʟᴀʀ ɪɴꜰᴇʀɴᴏ"),
+                line("&6[Shift + Смена руки]", "&6[Crouch+OffHand]"),
+                line("&7После короткой задержки выпусти", "&7After a short delay, release a burst"),
+                line("&7вокруг себя огненную сферу.", "&7of solar energy around yourself."),
+                abilityCooldown("eclipse.inferno", 40), blank(),
+                line("&f── [ НОЧЬ ] ──", "&f── [ NIGHTTIME ] ──"),
+                line("&f&lЛунные звёзды", "&f&lᴍᴏᴏɴʟɪᴛ sᴛᴀʀs"),
+                line("&7[Смена руки]", "&7[OffHand]"),
+                line("&7Пошли звёзды туда, куда смотришь.", "&7Throw a barrage of stars where you look."),
+                line("&7При столкновении они взрываются.", "&7Each star explodes on contact."),
                 abilityCooldown("eclipse.stars", 40), blank(),
-                line("&1&lЛунные тени", "&1&lᴍᴏᴏɴʟɪᴛ sʜᴀᴅᴏᴡs"),
-                line("&8[Shift + Смена руки]", "&8[Crouch+OffHand]"),
-                line("&8Исчезни в дыму на 4 секунды.", "&8Cloak yourself in the shadows, gaining"),
-                line("&8", "&8true invisibility for 4 seconds."), abilityCooldown("eclipse.shadows", 30)));
+                line("&f&lЛунные тени", "&f&lᴍᴏᴏɴʟɪᴛ sʜᴀᴅᴏᴡs"),
+                line("&7[Shift + Смена руки]", "&7[Crouch+OffHand]"),
+                line("&7Исчезни в дыму на 4 секунды.", "&7Cloak yourself in the shadows, gaining"),
+                line("&7", "&7true invisibility for 4 seconds."), abilityCooldown("eclipse.shadows", 30)));
     }
 
     public static ItemStack getStriker() {
@@ -1050,7 +1051,7 @@ public class WeaponFactory {
         var meta = stack.getItemMeta();
         tagWeapon(meta, id);
         applyModelSettings(meta, id, model, "altar:" + id, "minecraft:" + tooltip);
-        meta.getPersistentDataContainer().set(new NamespacedKey(AltarLegendaryWH.getInstance(), "weapon_lore_revision"), PersistentDataType.INTEGER, 2);
+        meta.getPersistentDataContainer().set(new NamespacedKey(AltarLegendaryWH.getInstance(), "weapon_lore_revision"), PersistentDataType.INTEGER, CURRENT_LORE_REVISION);
         meta.displayName(title);
         meta.lore(lore);
         if (material == Material.TRIDENT) {

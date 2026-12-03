@@ -8,8 +8,8 @@ Give your SMP a reason to explore an ancient city, hunt a Wither, or trade for t
 | --- | --- |
 | **Wand of Illusion** | Capture a mob or player's form by killing them with the wand. Draw and release it to transform, press F to use the form's power, or sneak and left-click to step out of the disguise. |
 | **Echo** | Launch Echo through enemies and blocks with a Warden sonic boom. Its expanding shriek blinds, slows and darkens enemies within 7 blocks and reveals targets out to 16. |
-| **Eclipse** | By day, ignite the terrain in a sphere of flame or dash with a golden star trail. By night, launch exploding stars or disappear in smoke for four seconds. |
-| **Striker** | Switch modes with OffHand, then fire primed TNT. Stab Shot detonates a rotating beam through the impact point. Orbital Shot drops a filled circle of power-5 TNT. |
+| **Eclipse** | By day, press F to dash with a trail of yellow stars. Sneak and press F to ignite the terrain in a sphere of flame. By night, launch exploding stars or disappear in smoke for four seconds. |
+| **Striker** | Press F to switch modes. Every shot fires primed TNT with a four-second fuse. Stab Shot grows into a rotating blast column. Orbital Shot rains 36 power-5 charges across the impact area. Shots fired during the selected mode’s cooldown explode as ordinary TNT. |
 | **Nuke Remote** | Aim at a block and press F. The server sees the coordinates, players in range get a warning bar, and an orbital charge descends. Everyone hears the impact. It deals lethal damage and clears a sphere above and below the mark. |
 
 The full arsenal also includes Bone Blade, Withered Bone Blade, BloodLust, Frost Scythe, Vulcan’s Crossbow, Pure Blade, Nightpiercer, Shadow Blade, Cutlass, Knightfall, Earth Gauntlet, Pale Gun, Windweaver, Hyperion, Paladin’s Battle Axe and Crazy Slots. Each weapon lists its controls in its lore.

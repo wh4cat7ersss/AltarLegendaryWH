@@ -15,6 +15,9 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.function.Consumer;
 
 public final class StrikerStrikeTask extends BukkitRunnable {
+    private static final int IMPACT_TICK = 50;
+    private static final int CROSSFADE_TICKS = 13;
+    private static final int END_TICK = IMPACT_TICK + 2 * CROSSFADE_TICKS;
     private final AltarLegendaryWH plugin;
     private final AbilityEffects effects;
     private final Player caster;
@@ -33,8 +36,8 @@ public final class StrikerStrikeTask extends BukkitRunnable {
         this.caster = caster;
         this.impact = impact;
         this.explode = explode;
-        bottom = Math.max(impact.getWorld().getMinHeight(), impact.getBlockY() - 24);
-        top = impact.getWorld().getMaxHeight() - 1;
+        bottom = Math.max(impact.getWorld().getMinHeight(), Math.min(-32, impact.getBlockY()));
+        top = Math.min(impact.getWorld().getMaxHeight() - 1, impact.getBlockY() + 128);
         middle = impact.clone();
         middle.setYaw(0);
         middle.setPitch(0);
@@ -51,6 +54,7 @@ public final class StrikerStrikeTask extends BukkitRunnable {
             entity.setBrightness(new Display.Brightness(15, 15));
             entity.setViewRange(6);
             entity.setInterpolationDuration(1);
+            pose(entity, 0.02, 0);
         });
         plugin.getVisualCleanupManager().track(display);
         return display;
@@ -79,7 +83,7 @@ public final class StrikerStrikeTask extends BukkitRunnable {
 
     @Override
     public void run() {
-        if (!effects.allowed(caster, impact) || age >= 30) {
+        if (!effects.allowed(caster, impact) || age >= END_TICK) {
             remove(red);
             remove(flash);
             cancel();
@@ -89,7 +93,7 @@ public final class StrikerStrikeTask extends BukkitRunnable {
             red = beam(Material.RED_CONCRETE, 1);
             impact.getWorld().playSound(impact, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 2, 0.65f);
         }
-        if (age == 20) {
+        if (age == IMPACT_TICK) {
             flash = beam(Material.CLAY_BALL, 5);
             StrikeDebrisTask.scatter(plugin, impact);
             for (int y = bottom; y <= top; y += 3) {
@@ -98,18 +102,20 @@ public final class StrikerStrikeTask extends BukkitRunnable {
                 if (effects.allowed(caster, at)) explode.accept(at);
             }
         }
-        if (age < 25) {
-            double width = age <= 20 ? 4 : 4 * (25 - age) / 5.0;
-            double angle = age * 0.12;
+        int elapsed = age - IMPACT_TICK;
+        if (elapsed < CROSSFADE_TICKS) {
+            double width = elapsed < 0 ? 8 * Math.min(1, (age + 0.1) / 26.0)
+                    : 8 * (1 - (double) elapsed / CROSSFADE_TICKS);
+            double angle = age * 0.048;
             pose(red, width, angle);
             if ((age & 1) == 0) corners(width, angle);
-        } else if (age == 25) {
+        } else if (elapsed == CROSSFADE_TICKS) {
             remove(red);
             red = null;
         }
         if (flash != null) {
-            double width = 5 * Math.min(age - 19, 30 - age) / 5.0;
-            pose(flash, width, 2.4 + (age - 20) * 0.035);
+            double width = 10.0 * Math.min(elapsed, END_TICK - age) / CROSSFADE_TICKS;
+            pose(flash, Math.max(0.02, width), IMPACT_TICK * 0.048 + elapsed * 0.014);
         }
         age++;
     }

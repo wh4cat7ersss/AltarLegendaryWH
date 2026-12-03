@@ -36,12 +36,12 @@ public final class EclipseStarTask extends BukkitRunnable {
     private static TextDisplay display(AltarLegendaryWH plugin, Location position) {
         var star = position.getWorld().spawn(position, TextDisplay.class, item -> {
             item.setPersistent(false);
-            item.text(Component.text("\uE810"));
+            item.text(Component.text("\uE810", net.kyori.adventure.text.format.TextColor.color(0xFFFF00)));
             item.setDefaultBackground(false);
             item.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
             item.setShadowed(false);
             var transform = item.getTransformation();
-            transform.getScale().set(1.7f);
+            transform.getScale().set(2.8f);
             item.setTransformation(transform);
             item.setBillboard(Display.Billboard.CENTER);
             item.setBrightness(new Display.Brightness(15, 15));
@@ -53,7 +53,22 @@ public final class EclipseStarTask extends BukkitRunnable {
 
     public static void leaveTrail(AltarLegendaryWH plugin, Location position) {
         var star = display(plugin, position);
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> remove(plugin, star), 12);
+        var random = java.util.concurrent.ThreadLocalRandom.current();
+        var drift = new Vector(random.nextDouble(-0.09, 0.09), random.nextDouble(0.06, 0.16),
+                random.nextDouble(-0.09, 0.09));
+        new BukkitRunnable() {
+            int age;
+            public void run() {
+                position.add(drift);
+                drift.setY(drift.getY() - 0.018);
+                if (++age > 16 || !star.isValid() || !position.isChunkLoaded() || !position.getBlock().isPassable()) {
+                    remove(plugin, star);
+                    cancel();
+                    return;
+                }
+                star.teleport(position);
+            }
+        }.runTaskTimer(plugin, 1, 1);
     }
 
     private static void remove(AltarLegendaryWH plugin, TextDisplay star) {

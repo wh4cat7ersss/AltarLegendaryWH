@@ -15,6 +15,10 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerAnimationEvent;
+import org.bukkit.event.player.PlayerAnimationType;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 
 public final class WandOfIllusionListener implements Listener {
@@ -53,7 +57,7 @@ public final class WandOfIllusionListener implements Listener {
         var wand = player.getInventory().getItemInMainHand();
         if (!WeaponFactory.isAltarWeapon(wand, "wand_of_illusion")) return;
         event.setCancelled(true);
-        manager.useFormPower(player, wand);
+        manager.useFormPower(player);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -63,8 +67,24 @@ public final class WandOfIllusionListener implements Listener {
         event.setCancelled(true);
         var owner = Bukkit.getPlayer(ownerId);
         if (owner != null && event instanceof EntityDamageByEntityEvent attack && attack.getDamager() != owner) {
-            owner.damage(event.getDamage(), attack.getDamager());
+            if (attack.getDamager() instanceof Player attacker) attacker.attack(owner);
+            else owner.damage(event.getDamage(), attack.getDamager());
         }
+    }
+
+    @EventHandler
+    public void onDragonPart(com.destroystokyo.paper.event.player.PlayerUseUnknownEntityEvent event) {
+        if (event.isAttack()) manager.attackDragonPart(event.getPlayer(), event.getEntityId());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent event) {
+        manager.moved(event.getPlayer(), event.getTo());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSwing(PlayerAnimationEvent event) {
+        manager.swung(event.getPlayer(), event.getAnimationType() == PlayerAnimationType.OFF_ARM_SWING);
     }
 
     @EventHandler

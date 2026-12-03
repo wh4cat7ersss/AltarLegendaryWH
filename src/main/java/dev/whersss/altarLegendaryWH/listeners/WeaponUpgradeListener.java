@@ -26,8 +26,10 @@ public final class WeaponUpgradeListener implements Listener {
     private boolean oldWeapon(ItemStack item) {
         if (item == null || !item.hasItemMeta()) return false;
         var data = item.getPersistentDataContainer();
-        if (data.getOrDefault(revision, PersistentDataType.INTEGER, 0) >= 2) return false;
-        return switch (data.getOrDefault(weapon, PersistentDataType.STRING, "")) {
+        int version = data.getOrDefault(revision, PersistentDataType.INTEGER, 0);
+        String id = data.getOrDefault(weapon, PersistentDataType.STRING, "");
+        if (version >= WeaponFactory.CURRENT_LORE_REVISION || version == 2 && !id.equals("eclipse")) return false;
+        return switch (id) {
             case "echo", "eclipse", "striker", "nuke_remote", "wand_of_illusion" -> true;
             default -> false;
         };
@@ -49,10 +51,14 @@ public final class WeaponUpgradeListener implements Listener {
         var template = reference.getItemMeta();
         if (id.equals("wand_of_illusion")) item = item.withType(Material.TRIDENT);
         item.editMeta(meta -> {
+            if (id.equals("eclipse") && meta.hasDisplayName()) {
+                String name = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(meta.displayName());
+                if (name.equals("Затмение") || name.equals("ᴇᴄʟɪᴘsᴇ")) meta.displayName(template.displayName());
+            }
             meta.lore(template.lore());
             meta.setTooltipStyle(template.getTooltipStyle());
             if (id.equals("wand_of_illusion")) meta.setAttributeModifiers(template.getAttributeModifiers());
-            meta.getPersistentDataContainer().set(revision, PersistentDataType.INTEGER, 2);
+            meta.getPersistentDataContainer().set(revision, PersistentDataType.INTEGER, WeaponFactory.CURRENT_LORE_REVISION);
         });
         player.getInventory().setItem(slot, item);
     }

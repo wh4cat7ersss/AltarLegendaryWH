@@ -37,34 +37,29 @@ public final class EclipseManager {
         if (!effects.allowed(player, player.getLocation())) return;
         boolean day = player.getWorld().isDayTime();
         Location position = player.getLocation();
-        if (day && player.isSneaking()) {
+        if (day && !player.isSneaking()) {
             if (!cooldowns.use(player, "eclipse.leap.cooldown", 30)) return;
             player.swingMainHand();
             player.setVelocity(position.getDirection().normalize().multiply(1.7));
             player.getWorld().playSound(position, Sound.ITEM_TRIDENT_RIPTIDE_2, 1, 1.2f);
             new BukkitRunnable() {
-                Location previous = position.clone().add(0, 0.7, 0);
-                double untilStar = 0.15;
+                Location previous = position;
                 int ticks;
 
                 public void run() {
-                    Location next = player.getLocation().add(0, 0.7, 0);
-                    if (++ticks > 18 || next.getWorld() != previous.getWorld()
-                            || !effects.allowed(player, next) || previous.distanceSquared(next) > 64) {
+                    Location next = player.getLocation();
+                    if (++ticks > 100 || !effects.allowed(player, next) || next.getWorld() != previous.getWorld()
+                            || previous.distanceSquared(next) > 64 || ticks > 5 && player.isOnGround()) {
                         cancel();
                         return;
                     }
-                    var traveled = next.toVector().subtract(previous.toVector());
-                    double length = traveled.length();
-                    if (length > 0) {
-                        traveled.multiply(1 / length);
-                        while (untilStar < length) {
-                            EclipseStarTask.leaveTrail(plugin, previous.clone().add(traveled.clone().multiply(untilStar)));
-                            untilStar += 0.55;
-                        }
-                        untilStar -= length;
+                    if (next.distanceSquared(previous) >= 0.015) {
+                        var random = java.util.concurrent.ThreadLocalRandom.current();
+                        Location origin = previous.clone().add(random.nextDouble(-0.25, 0.25),
+                                0.7, random.nextDouble(-0.25, 0.25));
+                        EclipseStarTask.leaveTrail(plugin, origin);
+                        previous = next;
                     }
-                    previous = next;
                 }
             }.runTaskTimer(plugin, 1, 1);
         } else if (day) {
@@ -72,20 +67,21 @@ public final class EclipseManager {
             player.getWorld().playSound(position, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1, 1.4f);
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.getWorld() != position.getWorld() || !effects.allowed(player, player.getLocation())) return;
-                Location center = player.getLocation().add(0, 0.8, 0);
-                for (int i = 0; i < 384; i++) {
-                    double y = 1 - 2 * (i + 0.5) / 384;
-                    double ring = Math.sqrt(1 - y * y);
-                    double theta = i * Math.PI * (3 - Math.sqrt(5));
-                    center.getWorld().spawnParticle(Particle.FLAME, center.getX() + 3.0 * ring * Math.cos(theta),
-                            center.getY() + 3.0 * y, center.getZ() + 3.0 * ring * Math.sin(theta), 1, 0, 0, 0, 0);
-                }
+                Location feet = player.getLocation();
+                Location center = feet.clone().add(0, 0.8, 0);
+                boolean grounded = player.isOnGround() || !feet.clone().subtract(0, 0.15, 0).getBlock().isPassable();
+                Location shell = grounded ? feet.clone().add(0, 2.55, 0) : center;
+                // Render after the terrain burst so its smoke does not swallow the equator.
                 solarCaster = player;
                 try {
                     center.getWorld().createExplosion(center, 2f, true, true, player);
                 } finally {
                     solarCaster = null;
                 }
+                flameSphere(shell);
+                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (shell.isChunkLoaded()) flameSphere(shell);
+                }, 3);
             }, 10);
         } else if (player.isSneaking()) {
             if (!cooldowns.use(player, "eclipse.shadows.cooldown", 30)) return;
@@ -108,6 +104,21 @@ public final class EclipseManager {
                         new EclipseStarTask(plugin, effects, player).runTaskTimer(plugin, 0, 1);
                     }
                 }, i * 3L);
+            }
+        }
+    }
+
+    private static void flameSphere(Location center) {
+        final double radius = 2.5;
+        for (int latitude = -10; latitude <= 10; latitude++) {
+            double phi = latitude * Math.PI / 20;
+            double ring = radius * Math.cos(phi);
+            int points = Math.max(1, (int) Math.round(56 * Math.cos(phi)));
+            double y = center.getY() + radius * Math.sin(phi);
+            for (int i = 0; i < points; i++) {
+                double theta = 2 * Math.PI * (i + 0.5 * (latitude & 1)) / points;
+                center.getWorld().spawnParticle(Particle.FLAME, center.getX() + ring * Math.cos(theta),
+                        y, center.getZ() + ring * Math.sin(theta), 1, 0, 0, 0, 0);
             }
         }
     }
