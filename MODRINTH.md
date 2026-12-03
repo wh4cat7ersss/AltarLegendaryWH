@@ -1,45 +1,58 @@
 # AltarLegendaryWH
 
-Give your SMP a reason to explore an ancient city, hunt a Wither, or trade for the last ingredient. Players bring their materials to a physical altar, read the recipe floating above it, and claim the legendary item displayed on the pedestal. Server owners choose the reward, ingredients, cooldown and number of uses.
+AltarLegendaryWH by **WHersss** brings 21 AltarSMP-inspired legendary weapons to Minecraft Java Edition. Each altar displays its reward and the ingredients it takes to claim it. To earn Echo, for example, hunt Wardens for three Warden Hearts and gather the remaining ingredients shown above its pedestal. Bring everything in your inventory and right-click the altar to claim the weapon.
 
-## Five legendary weapons in 1.5
+## Legendary weapons
 
 | Weapon | What it does |
 | --- | --- |
-| **Wand of Illusion** | Capture a mob or player's form by killing them with the wand. Draw and release to transform. Sneak and left-click to use the captured mob’s innate power. Draw and release again to shed the disguise. Mob forms last ten minutes by default and persist when you change hotbar slots. Flying forms such as the Wither grant flight while disguised. |
-| **Echo** | Launch Echo through walls with a Warden sonic boom that damages enemies and leaves terrain intact. Its expanding shriek blinds, slows and darkens enemies within 7 blocks and reveals targets out to 16. |
-| **Eclipse** | By day, press F to dash with a trail of yellow stars. Sneak and press F to ignite the terrain in a sphere of flame. By night, launch exploding stars or disappear in smoke for four seconds. |
-| **Striker** | Shoot primed TNT with the bow. Aim and press F for Stab Shot, or sneak and press F for Orbital Shot. Stab Shot contracts into a white flash before three power-4 blasts erupt on each level. Orbital Shot drops 36 power-5 charges around the target. |
-| **Nuke Remote** | Aim at a block and press F. The server sees the coordinates, players in range get a warning bar, and an orbital charge descends. Everyone hears the impact. It deals lethal damage and clears a sphere above and below the mark. |
+| **Echo** | Throw the blade with a Warden sonic boom. It passes through walls, leaves them intact and hits enemies on the other side. Its shriek blinds nearby enemies and reveals targets up to 16 blocks away. |
+| **Eclipse** | Dash with a trail of yellow stars or unleash a sphere of flame during the day. At night, fire exploding stars or disappear for four seconds. |
+| **Wand of Illusion** | Defeat a mob or player with the wand, then draw and release it to take their form. A Wither can fly and fire skulls. A Warden can send a sonic boom through a wall. Mob disguises last ten minutes by default. |
+| **Striker** | Fire primed TNT from a bow. Aim and press the swap-hand key for Stab Shot, which blasts a column through the terrain. Sneak and press it for Orbital Shot, which rains TNT around the target. |
+| **Nuke Remote** | Mark a location for an orbital strike. The countdown announces the coordinates, warns players inside the blast radius and ends with a crater. |
 
-The full arsenal also includes Bone Blade, Withered Bone Blade, BloodLust, Frost Scythe, Vulcan’s Crossbow, Pure Blade, Nightpiercer, Shadow Blade, Cutlass, Knightfall, Earth Gauntlet, Pale Gun, Windweaver, Hyperion, Paladin’s Battle Axe and Crazy Slots. Each weapon lists its controls in its lore.
+The other 16 weapons are **Bone Blade**, **Withered Bone Blade**, **Vulcan's Crossbow**, **BloodLust**, **Frost Scythe**, **Pure Blade**, **Nightpiercer**, **Shadow Blade**, **Cutlass**, **Knightfall**, **Earth Gauntlet**, **Pale Gun**, **Windweaver**, **Hyperion**, **Paladin's Battle Axe** and **Crazy Slots**. Each weapon shows its controls in its item description.
 
-Players can collect four pieces of copper armor, the Copper Pickaxe, Warden Heart, Vulcan’s Skull, Illusion Core, Weapon’s Handle and three types of shards. Enabled crafting-table recipes unlock when players join. Each configured altar shows the ingredients above its pedestal.
+## Copper gear and crafting
+
+Wear the Copper Helmet to breathe underwater or the Copper Chestplate to shrug off lightning. The Copper Leggings turn a fall into a shockwave, and the Copper Boots give you extra speed on copper blocks. The Copper Pickaxe has a switchable 3×3 mining mode.
+
+The Weapon Handle, Illusion Core and Vulcan's Skull have crafting-table recipes that unlock in the recipe book when players join. Other custom materials include the Warden Heart, Vampire Shard, Pale Shard and Hyperion Shard.
 
 ## Set up an altar
 
-Run `/al altar load echo` to place a ready-to-use Echo altar at your position. The other presets are `wand_of_illusion`, `eclipse`, `striker` and `nuke_remote`.
+Run `/al altar load echo` to place a working Echo altar at your location. The other built-in presets are `eclipse`, `wand_of_illusion`, `striker` and `nuke_remote`.
 
-To build your own, run `/al altar create` and note the ID. Hold the reward and run `/al altar set item <id>` **first**. Then hold each stack of ingredients and run `/al altar set recipe <id>` once per stack. The amount in your hand becomes the required quantity.
+For a custom altar, use its ID in the following commands.
 
-## Install
+1. Run `/al altar create` and note the altar ID.
+2. Hold the reward in your main hand and run `/al altar set item <id>`. Set the reward first because changing it clears the previous recipe.
+3. Hold a stack of each ingredient and run `/al altar set recipe <id>` once per stack. The stack size sets the quantity players must bring.
 
-1. Place the plugin JAR in the server’s `plugins` directory and restart it. For upgrades, replace the previous JAR and keep the plugin data folder.
-2. Download the matching resource pack ZIP from the same release. Players can enable it locally, or the server can distribute it through `resource-pack` in `server.properties`. [Plugin and resource pack downloads](https://github.com/wh4cat7ersss/AltarLegendaryWH/releases/latest)
-3. Set `lang` to `en_US` or `ru_RU` in `plugins/AltarLegendaryWH/config.yml` and run `/al reload`.
+You can also set a cooldown, limit the number of uses or save the altar as a reusable template. Run `/al altar help` for the editing commands. If your server uses WorldGuard, the `altar-weapons` region flag controls where players can use their abilities.
 
-The universal JAR targets Paper and Purpur. Tested servers include Paper 1.21.11 and Purpur 1.21.11, 26.1.2, 26.2 and 26.3. Use Java 21 for 1.21.11 and Java 25 for 26.x.
+## Compatibility and installation
+
+| Minecraft Java Edition | Tested server software | Java |
+| --- | --- | --- |
+| 1.21.11 | Paper and Purpur | 21 |
+| 26.1.2, 26.2, 26.3 | Purpur | 25 |
+
+1. Put the universal plugin JAR in the server's `plugins` folder and restart the server.
+2. Enable the matching resource pack ZIP to see the custom weapon models, icons and tooltips. Players can load the ZIP locally, or the server can distribute it through `server.properties`. [Download the plugin and resource pack](https://github.com/wh4cat7ersss/AltarLegendaryWH/releases/latest)
+3. In `plugins/AltarLegendaryWH/config.yml`, set `lang` to `en_US` for English or `ru_RU` for Russian. Apply the change with `/al reload`.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `/al help` | Open the plugin guide |
-| `/trust add <player>` · `/trust remove <player>` · `/trust list` | Manage trusted players |
-| `/al show weapons` · `/al show items` | Open the admin item menus |
-| `/al give <item> <player>` | Give a legendary weapon or material |
-| `/al altar help` | Show altar editing and template commands |
-| `/al cooldown reset <player>` · `/al reload` | Reset cooldowns or reload configuration |
-| `/al discord` | Open the community link |
+| `/al help` | Open the in-game guide. The full command name is `/altarlegendary`. |
+| `/trust add <player>`, `/trust remove <player>`, `/trust list` | Choose which allies your abilities should spare. `/friendlist` is an alias. |
+| `/al show weapons`, `/al show items` | Open the admin menus for weapons and materials. |
+| `/al give <item> <player>` | Give a player a weapon or item. |
+| `/al cooldown reset <player>` | Reset a player's ability cooldowns. |
+| `/al reload` | Reload the plugin settings. |
+| `/al discord` | Get the community invite. |
 
-Created by **WHersss**. Development updates and player bug reports are welcome on [Discord](https://dsc.gg/whersssdevnotes).
+AltarLegendaryWH is in active development. Follow WHersss's updates, share feedback or report a bug on [Discord](https://dsc.gg/whersssdevnotes).
