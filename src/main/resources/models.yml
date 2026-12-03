@@ -1,3 +1,4 @@
+tooltip-revision: 2
 # =========================================================
 # AltarLegendaryWH - Models & Visuals Configuration
 # =========================================================
@@ -124,19 +125,19 @@ weapons:
     material: "TRIDENT"
     custom-model-data: 2
     item-model: "altar:wand_of_illusion"
-    tooltip-style: "minecraft:pure"
+    tooltip-style: "minecraft:gold"
 
   echo:
     material: "NETHERITE_SWORD"
     custom-model-data: 13
     item-model: "altar:echo"
-    tooltip-style: "minecraft:earth"
+    tooltip-style: "minecraft:ancient"
 
   eclipse:
     material: "NETHERITE_SWORD"
     custom-model-data: 14
     item-model: "altar:eclipse"
-    tooltip-style: "minecraft:gold"
+    tooltip-style: "minecraft:eclipse"
 
   striker:
     material: "BOW"

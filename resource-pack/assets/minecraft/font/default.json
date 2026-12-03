@@ -23,6 +23,15 @@
       "chars": [
         ""
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/ability/star.png",
+      "height": 12,
+      "ascent": 9,
+      "chars": [
+        ""
+      ]
     }
   ]
 }

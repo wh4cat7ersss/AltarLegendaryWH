@@ -43,29 +43,42 @@ public final class EclipseManager {
             player.setVelocity(position.getDirection().normalize().multiply(1.7));
             player.getWorld().playSound(position, Sound.ITEM_TRIDENT_RIPTIDE_2, 1, 1.2f);
             new BukkitRunnable() {
+                Location previous = position.clone().add(0, 0.7, 0);
+                double untilStar = 0.15;
                 int ticks;
+
                 public void run() {
-                    if (ticks >= 14 || !effects.allowed(player, player.getLocation()) || player.getWorld() != position.getWorld()
-                            || ticks > 3 && player.isOnGround()) {
+                    Location next = player.getLocation().add(0, 0.7, 0);
+                    if (++ticks > 18 || next.getWorld() != previous.getWorld()
+                            || !effects.allowed(player, next) || previous.distanceSquared(next) > 64) {
                         cancel();
                         return;
                     }
-                    ticks += 2;
-                    EclipseStarTask.leaveTrail(plugin, player.getLocation().add(0, 0.6, 0));
+                    var traveled = next.toVector().subtract(previous.toVector());
+                    double length = traveled.length();
+                    if (length > 0) {
+                        traveled.multiply(1 / length);
+                        while (untilStar < length) {
+                            EclipseStarTask.leaveTrail(plugin, previous.clone().add(traveled.clone().multiply(untilStar)));
+                            untilStar += 0.55;
+                        }
+                        untilStar -= length;
+                    }
+                    previous = next;
                 }
-            }.runTaskTimer(plugin, 0, 2);
+            }.runTaskTimer(plugin, 1, 1);
         } else if (day) {
             if (!cooldowns.use(player, "eclipse.inferno.cooldown", 40)) return;
             player.getWorld().playSound(position, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1, 1.4f);
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.getWorld() != position.getWorld() || !effects.allowed(player, player.getLocation())) return;
                 Location center = player.getLocation().add(0, 0.8, 0);
-                for (int i = 0; i < 160; i++) {
-                    double y = 1 - 2 * (i + 0.5) / 160;
+                for (int i = 0; i < 384; i++) {
+                    double y = 1 - 2 * (i + 0.5) / 384;
                     double ring = Math.sqrt(1 - y * y);
                     double theta = i * Math.PI * (3 - Math.sqrt(5));
-                    center.getWorld().spawnParticle(Particle.FLAME, center.getX() + 2.5 * ring * Math.cos(theta),
-                            center.getY() + 2.5 * y, center.getZ() + 2.5 * ring * Math.sin(theta), 1, 0, 0, 0, 0);
+                    center.getWorld().spawnParticle(Particle.FLAME, center.getX() + 3.0 * ring * Math.cos(theta),
+                            center.getY() + 3.0 * y, center.getZ() + 3.0 * ring * Math.sin(theta), 1, 0, 0, 0, 0);
                 }
                 solarCaster = player;
                 try {
@@ -81,9 +94,11 @@ public final class EclipseManager {
             player.getWorld().playSound(position, Sound.ENTITY_ILLUSIONER_CAST_SPELL, 1, 1);
             Location center = position.add(0, 0.9, 0);
             for (int i = 0; i < 48; i++) {
-                double theta = i * 2 * Math.PI / 48;
-                player.getWorld().spawnParticle(Particle.LARGE_SMOKE, center, 0, Math.cos(theta),
-                        0.12 + (i % 3) * 0.15, Math.sin(theta), 0.22);
+                double y = 1 - 2 * (i + 0.5) / 48;
+                double ring = Math.sqrt(1 - y * y);
+                double theta = i * Math.PI * (3 - Math.sqrt(5));
+                player.getWorld().spawnParticle(Particle.LARGE_SMOKE, center, 0, ring * Math.cos(theta),
+                        y, ring * Math.sin(theta), 0.22);
             }
         } else if (cooldowns.use(player, "eclipse.stars.cooldown", 40)) {
             player.getWorld().playSound(position, Sound.ENTITY_BLAZE_SHOOT, 1, 1.6f);

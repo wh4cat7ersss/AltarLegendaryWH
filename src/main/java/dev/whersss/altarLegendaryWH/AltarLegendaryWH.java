@@ -401,7 +401,7 @@ public class AltarLegendaryWH extends JavaPlugin {
         if (!weaponsFile.exists()) {
             saveResource("weapons.yml", false);
         }
-        weaponsConfig = YamlConfiguration.loadConfiguration(weaponsFile);
+        reloadWeaponsConfig();
     }
 
     public void reloadWeaponsConfig() {
@@ -409,6 +409,15 @@ public class AltarLegendaryWH extends JavaPlugin {
             weaponsFile = new File(getDataFolder(), "weapons.yml");
         }
         weaponsConfig = YamlConfiguration.loadConfiguration(weaponsFile);
+        if (!weaponsConfig.contains("nuke-remote.blocks-per-tick") || !weaponsConfig.contains("nuke-remote.millis-per-tick")) {
+            if (!weaponsConfig.contains("nuke-remote.blocks-per-tick")) weaponsConfig.set("nuke-remote.blocks-per-tick", 32768);
+            if (!weaponsConfig.contains("nuke-remote.millis-per-tick")) weaponsConfig.set("nuke-remote.millis-per-tick", 12);
+            try {
+                weaponsConfig.save(weaponsFile);
+            } catch (java.io.IOException ex) {
+                getLogger().warning("Could not save crater settings: " + ex.getMessage());
+            }
+        }
     }
 
     public FileConfiguration getWeaponsConfig() {
@@ -616,7 +625,7 @@ public class AltarLegendaryWH extends JavaPlugin {
         if (!modelsFile.exists()) {
             saveResource("models.yml", false);
         }
-        modelsConfig = YamlConfiguration.loadConfiguration(modelsFile);
+        reloadModelsConfig();
     }
 
     public void reloadModelsConfig() {
@@ -624,6 +633,22 @@ public class AltarLegendaryWH extends JavaPlugin {
             modelsFile = new File(getDataFolder(), "models.yml");
         }
         modelsConfig = YamlConfiguration.loadConfiguration(modelsFile);
+        if (modelsConfig.getInt("tooltip-revision") < 2) {
+            migrateTooltip("wand_of_illusion", "pure", "gold");
+            migrateTooltip("echo", "earth", "ancient");
+            migrateTooltip("eclipse", "gold", "eclipse");
+            modelsConfig.set("tooltip-revision", 2);
+            try {
+                modelsConfig.save(modelsFile);
+            } catch (java.io.IOException ex) {
+                getLogger().warning("Could not save tooltip revision: " + ex.getMessage());
+            }
+        }
+    }
+
+    private void migrateTooltip(String id, String previous, String updated) {
+        String path = "weapons." + id + ".tooltip-style";
+        if (("minecraft:" + previous).equals(modelsConfig.getString(path))) modelsConfig.set(path, "minecraft:" + updated);
     }
 
     public FileConfiguration getModelsConfig() {

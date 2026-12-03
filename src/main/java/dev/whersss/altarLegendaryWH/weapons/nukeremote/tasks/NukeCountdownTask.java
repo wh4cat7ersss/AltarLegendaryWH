@@ -44,7 +44,7 @@ public final class NukeCountdownTask extends BukkitRunnable {
         this.coordinates = coordinates;
         this.countdown = countdown;
         radius = Math.clamp(plugin.getWeaponsConfig().getInt("nuke-remote.radius", 100), 1, 100);
-        warning = Bukkit.createBossBar(plugin.tr("Ты в зоне орбитального удара", "You are in the strike radius"), BarColor.RED, BarStyle.SOLID);
+        warning = Bukkit.createBossBar(plugin.tr("Ты в зоне орбитального удара", "You are in the strike radius"), BarColor.YELLOW, BarStyle.SOLID);
         left = countdown;
     }
 
@@ -57,7 +57,9 @@ public final class NukeCountdownTask extends BukkitRunnable {
         var world = position.getWorld();
         if (left == 0) {
             world.spawnParticle(Particle.EXPLOSION_EMITTER, position, 4);
-            world.playSound(position, Sound.ENTITY_GENERIC_EXPLODE, 8, 0.55f);
+            for (Player listener : Bukkit.getOnlinePlayers()) {
+                listener.playSound(listener.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, org.bukkit.SoundCategory.MASTER, 16f, 0.55f);
+            }
             for (var target : world.getNearbyLivingEntities(position, radius)) {
                 if (target.getLocation().distanceSquared(position) > radius * radius) continue;
                 boolean exposedCaster = target == player && (player.getGameMode() == GameMode.SURVIVAL
@@ -71,11 +73,14 @@ public final class NukeCountdownTask extends BukkitRunnable {
             return;
         }
         if (left == countdown || left % 10 == 0 || left <= 3) {
-            Bukkit.broadcast(Component.text("[Nuke Remote] " + coordinates + " · " + left + "s"));
+            String announcement = plugin.tr("Орбитальный удар через " + left + " с по координатам " + coordinates,
+                    "Nuke Remote will strike " + coordinates + " in " + left + "s");
+            Bukkit.broadcast(Component.text(announcement, net.kyori.adventure.text.format.NamedTextColor.YELLOW,
+                    net.kyori.adventure.text.format.TextDecoration.BOLD));
             world.playSound(position, Sound.ENTITY_ELDER_GUARDIAN_CURSE, 2, 1.4f);
         }
         warning.setProgress((double) left / countdown);
-        warning.setTitle(plugin.tr("Ты в зоне орбитального удара", "You are in the strike radius") + " · " + left + "s");
+        warning.setTitle("§e§l" + plugin.tr("Ты в зоне орбитального удара", "You are in the strike radius") + " · " + left + "s");
         for (var viewer : Bukkit.getOnlinePlayers()) {
             if (viewer.getWorld() == world && viewer.getLocation().distanceSquared(position) <= radius * radius) warning.addPlayer(viewer);
             else warning.removePlayer(viewer);

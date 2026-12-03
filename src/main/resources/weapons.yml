@@ -266,3 +266,7 @@ nuke-remote:
   cooldown: 600
   countdown: 30
   radius: 100
+  # Positions scanned per tick. 0 completes the sphere in one tick, including chunk loads.
+  blocks-per-tick: 32768
+  # Time budget between batches, used when blocks-per-tick is positive.
+  millis-per-tick: 12

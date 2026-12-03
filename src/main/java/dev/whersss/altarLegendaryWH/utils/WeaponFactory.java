@@ -964,9 +964,10 @@ public class WeaponFactory {
 
     public static ItemStack getWandOfIllusion() {
         return createAltarWeapon("wand_of_illusion", gradientTitle("#9363de", "#f7ccff", "#9363de", tr("Жезл иллюзий", "ᴡᴀɴᴅ ᴏꜰ ɪʟʟᴜsɪᴏɴ")),
-                Material.TRIDENT, 2, "pure", lore(
+                Material.TRIDENT, 2, "gold", lore(
                 line("&d&lЗеркальный облик", "&d&lᴍɪʀʀᴏʀ ꜰᴏʀᴍ"),
-                line("&e[Зажать и отпустить ПКМ]", "&e[Hold and release use]"), blank(),
+                line("&f" + getSymbol("crouch-rmb", "\uE80E") + " &6(Зажать ПКМ)",
+                     "&f" + getSymbol("crouch-rmb", "\uE80E") + " &6(Hold RMB)"), blank(),
                 line("&7Срази жезлом моба или игрока.", "&7Slay a mob or player with the wand."),
                 line("&7Натяни жезл и отпусти, чтобы принять облик.", "&7Draw and release to wear their form."), blank(),
                 line("&d&lЗаимствованная сила", "&d&lʙᴏʀʀᴏᴡᴇᴅ ᴘᴏᴡᴇʀ"),
@@ -978,7 +979,7 @@ public class WeaponFactory {
 
     public static ItemStack getEcho() {
         return createAltarWeapon("echo", gradientTitle("#178f97", "#68fff0", "#178f97", tr("Эхо", "ᴇᴄʜᴏ")),
-                Material.NETHERITE_SWORD, 13, "earth", lore(
+                Material.NETHERITE_SWORD, 13, "ancient", lore(
                 line("&3&lЗвуковой бросок", "&3&lsᴏɴɪᴄ ʙʟᴀsᴛ"),
                 line("&b[Смена руки]", "&b[OffHand]"), blank(),
                 line("&bПосле зарядки клинок летит по прямой,", "&bAfter a short delay, throw your weapon"),
@@ -994,40 +995,40 @@ public class WeaponFactory {
     }
 
     public static ItemStack getEclipse() {
-        return createAltarWeapon("eclipse", gradientTitle("#edaa38", "#fff3c9", "#ae99ea", tr("Затмение", "ᴇᴄʟɪᴘsᴇ")),
-                Material.NETHERITE_SWORD, 14, "gold", lore(
-                line("&6── [ ДЕНЬ ] ──", "&6── [ DAYTIME ] ──"),
-                line("&6&lСолнечное пекло", "&6&lsᴏʟᴀʀ ɪɴꜰᴇʀɴᴏ"),
-                line("&e[Смена руки]", "&e[OffHand]"),
-                line("&7После короткой задержки выпусти", "&7After a short delay, release a burst"),
-                line("&7вокруг себя огненную сферу.", "&7of solar energy around yourself."),
+        return createAltarWeapon("eclipse", gradientTitle("#814718", "#825329", "#46345e", tr("Затмение", "ᴇᴄʟɪᴘsᴇ")),
+                Material.NETHERITE_SWORD, 14, "eclipse", lore(
+                line("&4── [ ДЕНЬ ] ──", "&4── [ DAYTIME ] ──"),
+                line("&4&lСолнечное пекло", "&4&lsᴏʟᴀʀ ɪɴꜰᴇʀɴᴏ"),
+                line("&8[Смена руки]", "&8[OffHand]"),
+                line("&8После короткой задержки выпусти", "&8After a short delay, release a burst"),
+                line("&8вокруг себя огненную сферу.", "&8of solar energy around yourself."),
                 abilityCooldown("eclipse.inferno", 40), blank(),
-                line("&6&lСолнечный рывок", "&6&lsᴏʟᴀʀ ʟᴇᴀᴘ"),
-                line("&e[Shift + Смена руки]", "&e[Crouch+OffHand]"),
-                line("&7Рванись вперёд по следу золотых звёзд.", "&7A blazing leap powered by solar flares."),
+                line("&4&lСолнечный рывок", "&4&lsᴏʟᴀʀ ʟᴇᴀᴘ"),
+                line("&8[Shift + Смена руки]", "&8[Crouch+OffHand]"),
+                line("&8Рванись вперёд по следу золотых звёзд.", "&8A blazing leap powered by solar flares."),
                 abilityCooldown("eclipse.leap", 30), blank(),
-                line("&f── [ НОЧЬ ] ──", "&f── [ NIGHTTIME ] ──"),
-                line("&f&lЛунные звёзды", "&f&lᴍᴏᴏɴʟɪᴛ sᴛᴀʀs"),
-                line("&7[Смена руки]", "&7[OffHand]"),
-                line("&7Пошли звёзды туда, куда смотришь.", "&7Throw a barrage of stars where you look."),
-                line("&7При столкновении они взрываются.", "&7Each star explodes on contact."),
+                line("&1── [ НОЧЬ ] ──", "&1── [ NIGHTTIME ] ──"),
+                line("&1&lЛунные звёзды", "&1&lᴍᴏᴏɴʟɪᴛ sᴛᴀʀs"),
+                line("&8[Смена руки]", "&8[OffHand]"),
+                line("&8Пошли звёзды туда, куда смотришь.", "&8Throw a barrage of stars where you look."),
+                line("&8При столкновении они взрываются.", "&8Each star explodes on contact."),
                 abilityCooldown("eclipse.stars", 40), blank(),
-                line("&f&lЛунные тени", "&f&lᴍᴏᴏɴʟɪᴛ sʜᴀᴅᴏᴡs"),
-                line("&7[Shift + Смена руки]", "&7[Crouch+OffHand]"),
-                line("&7Исчезни в дыму на 4 секунды.", "&7Cloak yourself in the shadows, gaining"),
-                line("&7", "&7true invisibility for 4 seconds."), abilityCooldown("eclipse.shadows", 30)));
+                line("&1&lЛунные тени", "&1&lᴍᴏᴏɴʟɪᴛ sʜᴀᴅᴏᴡs"),
+                line("&8[Shift + Смена руки]", "&8[Crouch+OffHand]"),
+                line("&8Исчезни в дыму на 4 секунды.", "&8Cloak yourself in the shadows, gaining"),
+                line("&8", "&8true invisibility for 4 seconds."), abilityCooldown("eclipse.shadows", 30)));
     }
 
     public static ItemStack getStriker() {
         return createAltarWeapon("striker", gradientTitle("#bd222e", "#ff8e72", "#bd222e", tr("Страйкер", "sᴛʀɪᴋᴇʀ")),
                 Material.BOW, 1, "red", lore(
-                line("&8Смена руки — выбрать режим стрелы.", "&8OffHand switches the arrow's strike mode."), blank(),
+                line("&e[Смена руки] &7Сменить режим TNT.", "&e[OffHand] &7Switch TNT firing mode."), blank(),
                 line("&c&lПробивающий выстрел", "&c&lsᴛᴀʙ sʜᴏᴛ"),
                 line("&cПробивает землю серией взрывов сверху вниз.", "&cA column of blasts drills into the earth."),
                 abilityCooldown("striker.stab", 60), blank(),
                 line("&c&lОрбитальный залп", "&c&lᴏʀʙɪᴛᴀʟ sʜᴏᴛ"),
-                line("&cОрбитальный удар выжигает воронку", "&cCall an orbital strike on the point"),
-                line("&cв месте попадания стрелы.", "&cwhere your arrow lands."),
+                line("&cСверху падает залп усиленного TNT", "&cRain primed TNT onto the spot"),
+                line("&cв точку взрыва снаряда.", "&cwhere your charge explodes."),
                 abilityCooldown("striker.orbital", 120)));
     }
 
@@ -1049,7 +1050,7 @@ public class WeaponFactory {
         var meta = stack.getItemMeta();
         tagWeapon(meta, id);
         applyModelSettings(meta, id, model, "altar:" + id, "minecraft:" + tooltip);
-        meta.getPersistentDataContainer().set(new NamespacedKey(AltarLegendaryWH.getInstance(), "weapon_lore_revision"), PersistentDataType.INTEGER, 1);
+        meta.getPersistentDataContainer().set(new NamespacedKey(AltarLegendaryWH.getInstance(), "weapon_lore_revision"), PersistentDataType.INTEGER, 2);
         meta.displayName(title);
         meta.lore(lore);
         if (material == Material.TRIDENT) {

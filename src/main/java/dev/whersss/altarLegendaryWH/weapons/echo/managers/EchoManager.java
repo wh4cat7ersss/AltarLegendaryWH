@@ -46,10 +46,16 @@ public final class EchoManager {
             Vector direction = position.getDirection().normalize();
             var blade = world.spawn(position, ItemDisplay.class, e -> {
                 e.setItemStack(model);
+                e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+                // Echo is modeled tip-up (+Y). Entity yaw/pitch already aim its local +Z forward.
+                var pose = e.getTransformation();
+                pose.getLeftRotation().rotateX((float) (Math.PI / 2));
+                e.setTransformation(pose);
                 e.setPersistent(false);
                 e.setTeleportDuration(1);
             });
             plugin.getVisualCleanupManager().track(blade);
+            player.swingMainHand();
             world.playSound(position, Sound.ENTITY_WARDEN_SONIC_BOOM, 1, 1);
             player.setVelocity(direction.clone().multiply(-0.8).setY(0.25));
             new EchoProjectileTask(plugin, effects, player, blade, position, direction).runTaskTimer(plugin, 0, 1);

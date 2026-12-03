@@ -32,12 +32,13 @@ public final class EchoShriekTask extends BukkitRunnable {
             return;
         }
         radius++;
-        int points = 12 + radius * 2;
-        for (int i = 0; i < points; i++) {
-            double angle = i * 2 * Math.PI / points;
-            double x = Math.cos(angle), z = Math.sin(angle);
-            origin.getWorld().spawnParticle(Particle.SCULK_SOUL, origin.getX() + x * (radius - 1),
-                    origin.getY(), origin.getZ() + z * (radius - 1), 0, x, 0.12, z, 0.22);
+        if (radius == 1) {
+            for (int i = 0; i < 80; i++) {
+                double angle = i * 2 * Math.PI / 80;
+                double x = Math.cos(angle), z = Math.sin(angle);
+                origin.getWorld().spawnParticle(Particle.SCULK_SOUL, origin.getX() + x * 0.6,
+                        origin.getY(), origin.getZ() + z * 0.6, 0, x, 0, z, 1.15);
+            }
         }
         for (var target : origin.getWorld().getNearbyLivingEntities(origin, radius + 1)) {
             double distance = target.getLocation().distance(origin);

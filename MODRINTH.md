@@ -9,8 +9,8 @@ Give your SMP a reason to explore an ancient city, hunt a Wither, or trade for t
 | **Wand of Illusion** | Capture a mob or player's form by killing them with the wand. Draw and release it to transform, press F to use the form's power, or sneak and left-click to step out of the disguise. |
 | **Echo** | Launch Echo through enemies and blocks with a Warden sonic boom. Its expanding shriek blinds, slows and darkens enemies within 7 blocks and reveals targets out to 16. |
 | **Eclipse** | By day, ignite the terrain in a sphere of flame or dash with a golden star trail. By night, launch exploding stars or disappear in smoke for four seconds. |
-| **Striker** | Use F to select a drilling shot or an orbital barrage. Shoot an arrow to mark the impact point. Both shots destroy terrain. |
-| **Nuke Remote** | Aim at a block and press F. The server sees the coordinates, players in range get a warning bar, and an orbital charge descends. Impact deals lethal damage and carves a crater. |
+| **Striker** | Switch modes with OffHand, then fire primed TNT. Stab Shot detonates a rotating beam through the impact point. Orbital Shot drops a filled circle of power-5 TNT. |
+| **Nuke Remote** | Aim at a block and press F. The server sees the coordinates, players in range get a warning bar, and an orbital charge descends. Everyone hears the impact. It deals lethal damage and clears a sphere above and below the mark. |
 
 The full arsenal also includes Bone Blade, Withered Bone Blade, BloodLust, Frost Scythe, Vulcan’s Crossbow, Pure Blade, Nightpiercer, Shadow Blade, Cutlass, Knightfall, Earth Gauntlet, Pale Gun, Windweaver, Hyperion, Paladin’s Battle Axe and Crazy Slots. Each weapon lists its controls in its lore.
 

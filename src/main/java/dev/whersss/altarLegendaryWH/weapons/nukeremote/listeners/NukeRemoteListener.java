@@ -49,7 +49,7 @@ public final class NukeRemoteListener implements Listener {
         }
         Location position = block.getLocation().add(0.5, 1, 0.5);
         if (!effects.allowed(player, position) || !cooldowns.use(player, "nuke-remote.cooldown", 600)) return;
-        String coords = position.getWorld().getName() + " (" + block.getX() + ", " + block.getY() + ", " + block.getZ() + ")";
+        String coords = "(" + block.getX() + ", " + block.getY() + ", " + block.getZ() + ")";
         int countdown = Math.clamp(plugin.getWeaponsConfig().getInt("nuke-remote.countdown", 30), 1, 300);
         var task = new NukeCountdownTask(plugin, effects, player, position, coords, countdown, countdowns::remove);
         countdowns.add(task);

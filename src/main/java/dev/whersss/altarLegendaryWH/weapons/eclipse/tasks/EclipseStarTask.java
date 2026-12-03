@@ -4,13 +4,13 @@ import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
 import dev.whersss.altarLegendaryWH.utils.AbilityEffects;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Color;
 import org.bukkit.Sound;
 import org.bukkit.entity.Display;
-import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
@@ -19,7 +19,7 @@ public final class EclipseStarTask extends BukkitRunnable {
     private final AbilityEffects effects;
     private final Player caster;
     private final Location position;
-    private final ItemDisplay star;
+    private final TextDisplay star;
     private final Vector direction;
     private int ticks;
 
@@ -33,12 +33,16 @@ public final class EclipseStarTask extends BukkitRunnable {
         position.getWorld().playSound(position, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.5f);
     }
 
-    private static ItemDisplay display(AltarLegendaryWH plugin, Location position) {
-        var model = new ItemStack(Material.SNOWBALL);
-        model.editMeta(meta -> meta.setCustomModelData(2));
-        var star = position.getWorld().spawn(position, ItemDisplay.class, item -> {
+    private static TextDisplay display(AltarLegendaryWH plugin, Location position) {
+        var star = position.getWorld().spawn(position, TextDisplay.class, item -> {
             item.setPersistent(false);
-            item.setItemStack(model);
+            item.text(Component.text("\uE810"));
+            item.setDefaultBackground(false);
+            item.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            item.setShadowed(false);
+            var transform = item.getTransformation();
+            transform.getScale().set(1.7f);
+            item.setTransformation(transform);
             item.setBillboard(Display.Billboard.CENTER);
             item.setBrightness(new Display.Brightness(15, 15));
             item.setTeleportDuration(1);
@@ -49,10 +53,10 @@ public final class EclipseStarTask extends BukkitRunnable {
 
     public static void leaveTrail(AltarLegendaryWH plugin, Location position) {
         var star = display(plugin, position);
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> remove(plugin, star), 6);
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> remove(plugin, star), 12);
     }
 
-    private static void remove(AltarLegendaryWH plugin, ItemDisplay star) {
+    private static void remove(AltarLegendaryWH plugin, TextDisplay star) {
         star.remove();
         plugin.getVisualCleanupManager().untrack(star);
     }

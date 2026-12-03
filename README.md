@@ -13,6 +13,8 @@ AltarLegendaryWH by **WHersss** adds 21 legendary weapons, customizable altars, 
 
 Tested servers include Paper 1.21.11 and Purpur 1.21.11, 26.1.2, 26.2 and 26.3. Use Java 21 for Minecraft 1.21.11 and Java 25 for 26.x.
 
+Nuke Remote clears a sphere with the radius set by `nuke-remote.radius` in `weapons.yml`. By default it scans up to 32,768 positions per tick and checks a 12 ms time budget between batches. Tune `nuke-remote.blocks-per-tick` and `nuke-remote.millis-per-tick` for your server. Setting the block budget to `0` clears the entire sphere in a single tick, which can pause the server during a large strike.
+
 ## Altar recipes
 
 Use `/al altar load echo` for a ready-made altar. Other built-in presets are `wand_of_illusion`, `eclipse`, `striker` and `nuke_remote`. Use `/al recipes [altar-id]` to browse the recipes.

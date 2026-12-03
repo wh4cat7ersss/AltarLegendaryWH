@@ -22,8 +22,8 @@ if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Build failed for universal jar!
     exit /b %ERRORLEVEL%
 )
-copy /y target\AltarLegendaryWH-1.5.2.jar dist\AltarLegendaryWH-1.5.2.jar >nul
-copy /y target\AltarLegendaryWH-1.5.2.jar dist\AltarLegendaryWH-1.5.2-1.21.11.jar >nul
+copy /y target\AltarLegendaryWH-1.5.3.jar dist\AltarLegendaryWH-1.5.3.jar >nul
+copy /y target\AltarLegendaryWH-1.5.3.jar dist\AltarLegendaryWH-1.5.3-1.21.11.jar >nul
 
 echo.
 echo [2/4] Building for 1.21.11 on Java 25 bytecode...
@@ -32,7 +32,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Build failed for 1.21.11-java25!
     exit /b %ERRORLEVEL%
 )
-copy /y target\AltarLegendaryWH-1.5.2-1.21.11-java25.jar dist\AltarLegendaryWH-1.5.2-1.21.11-java25.jar >nul
+copy /y target\AltarLegendaryWH-1.5.3-1.21.11-java25.jar dist\AltarLegendaryWH-1.5.3-1.21.11-java25.jar >nul
 
 echo.
 echo [3/4] Building for Paper/Purpur 26.1 (Java 25 bytecode)...
@@ -41,7 +41,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Build failed for 26.1!
     exit /b %ERRORLEVEL%
 )
-copy /y target\AltarLegendaryWH-1.5.2-26.1.jar dist\AltarLegendaryWH-1.5.2-26.1.jar >nul
+copy /y target\AltarLegendaryWH-1.5.3-26.1.jar dist\AltarLegendaryWH-1.5.3-26.1.jar >nul
 
 echo.
 echo [4/4] Building for Paper/Purpur 26.3 (Java 25 bytecode)...
@@ -50,7 +50,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Build failed for 26.3!
     exit /b %ERRORLEVEL%
 )
-copy /y target\AltarLegendaryWH-1.5.2-26.3.jar dist\AltarLegendaryWH-1.5.2-26.3.jar >nul
+copy /y target\AltarLegendaryWH-1.5.3-26.3.jar dist\AltarLegendaryWH-1.5.3-26.3.jar >nul
 
 rem Populate target directory with all jars as well
 copy /y dist\*.jar target\ >nul
@@ -60,9 +60,9 @@ echo ========================================================
 echo   BUILD COMPLETED SUCCESSFULLY!
 echo ========================================================
 echo Built artifacts located in dist\ and target\:
-echo   - AltarLegendaryWH-1.5.2.jar                [RECOMMENDED UNIVERSAL JAR]
-echo   - AltarLegendaryWH-1.5.2-1.21.11.jar        (Paper/Purpur 1.21.11, Java 21)
-echo   - AltarLegendaryWH-1.5.2-1.21.11-java25.jar (Paper/Purpur 1.21.11, Java 25)
-echo   - AltarLegendaryWH-1.5.2-26.1.jar           (Paper/Purpur 26.1, Java 25)
-echo   - AltarLegendaryWH-1.5.2-26.3.jar           (Paper/Purpur 26.3, Java 25)
+echo   - AltarLegendaryWH-1.5.3.jar                [RECOMMENDED UNIVERSAL JAR]
+echo   - AltarLegendaryWH-1.5.3-1.21.11.jar        (Paper/Purpur 1.21.11, Java 21)
+echo   - AltarLegendaryWH-1.5.3-1.21.11-java25.jar (Paper/Purpur 1.21.11, Java 25)
+echo   - AltarLegendaryWH-1.5.3-26.1.jar           (Paper/Purpur 26.1, Java 25)
+echo   - AltarLegendaryWH-1.5.3-26.3.jar           (Paper/Purpur 26.3, Java 25)
 echo ========================================================

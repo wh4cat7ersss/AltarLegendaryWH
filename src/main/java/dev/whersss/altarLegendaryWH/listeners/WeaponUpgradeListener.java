@@ -26,7 +26,7 @@ public final class WeaponUpgradeListener implements Listener {
     private boolean oldWeapon(ItemStack item) {
         if (item == null || !item.hasItemMeta()) return false;
         var data = item.getPersistentDataContainer();
-        if (data.has(revision)) return false;
+        if (data.getOrDefault(revision, PersistentDataType.INTEGER, 0) >= 2) return false;
         return switch (data.getOrDefault(weapon, PersistentDataType.STRING, "")) {
             case "echo", "eclipse", "striker", "nuke_remote", "wand_of_illusion" -> true;
             default -> false;
@@ -50,8 +50,9 @@ public final class WeaponUpgradeListener implements Listener {
         if (id.equals("wand_of_illusion")) item = item.withType(Material.TRIDENT);
         item.editMeta(meta -> {
             meta.lore(template.lore());
+            meta.setTooltipStyle(template.getTooltipStyle());
             if (id.equals("wand_of_illusion")) meta.setAttributeModifiers(template.getAttributeModifiers());
-            meta.getPersistentDataContainer().set(revision, PersistentDataType.INTEGER, 1);
+            meta.getPersistentDataContainer().set(revision, PersistentDataType.INTEGER, 2);
         });
         player.getInventory().setItem(slot, item);
     }

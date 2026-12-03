@@ -9,12 +9,20 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.TNTPrimed;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.ExplosionPrimeEvent;
+import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityShootBowEvent;
-import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -24,6 +32,7 @@ public final class StrikerListener implements Listener {
     private final AbilityCooldowns cooldowns;
     private final AbilityEffects effects;
     private final NamespacedKey mode;
+    private Player beamCaster;
 
     public StrikerListener(AltarLegendaryWH plugin) {
         this.plugin = plugin;
@@ -57,24 +66,107 @@ public final class StrikerListener implements Listener {
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, orbital ? 1.4f : 0.8f);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onShoot(EntityShootBowEvent event) {
         if (!(event.getEntity() instanceof Player player) || !WeaponFactory.isAltarWeapon(event.getBow(), "striker")) return;
         boolean orbital = event.getBow().getItemMeta().getPersistentDataContainer().has(mode);
-        if (effects.allowed(player, player.getLocation()) && cooldowns.use(player, orbital ? "striker.orbital.cooldown" : "striker.stab.cooldown", orbital ? 120 : 60)) {
-            event.getProjectile().getPersistentDataContainer().set(mode, PersistentDataType.BYTE, (byte) (orbital ? 1 : 0));
+        var arrow = event.getProjectile();
+        if (!effects.allowed(player, arrow.getLocation()) || !cooldowns.use(player,
+                orbital ? "striker.orbital.cooldown" : "striker.stab.cooldown", orbital ? 120 : 60)) {
+            event.setCancelled(true);
+            return;
         }
+        var charge = spawnCharge(player, arrow.getLocation(), arrow.getVelocity(), orbital ? (byte) 1 : (byte) 0, 2f, 45);
+        event.setProjectile(charge);
+        player.getWorld().playSound(charge.getLocation(), Sound.ENTITY_TNT_PRIMED, 1, 1.3f);
+        new BukkitRunnable() {
+            public void run() {
+                if (!charge.isValid()) {
+                    cancel();
+                } else if (charge.isOnGround()) {
+                    charge.setFuseTicks(1);
+                    cancel();
+                }
+            }
+        }.runTaskTimer(plugin, 1, 1);
+    }
+
+    private TNTPrimed spawnCharge(Player caster, Location at, Vector velocity, byte role, float power, int fuse) {
+        var tnt = at.getWorld().spawn(at, TNTPrimed.class, e -> {
+            e.setSource(caster);
+            e.setPersistent(false);
+            e.setYield(power);
+            e.setFuseTicks(fuse);
+            e.setVelocity(velocity);
+            e.getPersistentDataContainer().set(mode, PersistentDataType.BYTE, role);
+        });
+        plugin.getVisualCleanupManager().track(tnt);
+        return tnt;
+    }
+
+    @EventHandler
+    public void onRemove(EntityRemoveFromWorldEvent event) {
+        if (tagged(event.getEntity())) plugin.getVisualCleanupManager().untrack(event.getEntity());
+    }
+
+    private boolean tagged(Entity entity) {
+        return entity instanceof TNTPrimed && entity.getPersistentDataContainer().has(mode, PersistentDataType.BYTE);
     }
 
     @EventHandler(ignoreCancelled = true)
-    public void onHit(ProjectileHitEvent event) {
-        var arrow = event.getEntity();
-        Byte shot = arrow.getPersistentDataContainer().get(mode, PersistentDataType.BYTE);
-        if (shot == null || !(arrow.getShooter() instanceof Player player)) return;
-        arrow.getPersistentDataContainer().remove(mode);
-        Location position = arrow.getLocation();
-        if (!effects.allowed(player, position)) return;
-        position.getWorld().playSound(position, Sound.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 1, 0.7f);
-        new StrikerStrikeTask(plugin, effects, player, position, shot != 0).runTaskTimer(plugin, 20L, 3L);
+    public void onPrime(ExplosionPrimeEvent event) {
+        if (!tagged(event.getEntity())) return;
+        var charge = (TNTPrimed) event.getEntity();
+        if (!(charge.getSource() instanceof Player player) || !effects.allowed(player, charge.getLocation())) event.setCancelled(true);
+    }
+
+    private Player explosionOwner(Entity source) {
+        if (source == beamCaster) return beamCaster;
+        if (tagged(source) && ((TNTPrimed) source).getSource() instanceof Player player) return player;
+        return null;
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDamage(EntityDamageEvent event) {
+        if (event.getCause() != EntityDamageEvent.DamageCause.ENTITY_EXPLOSION && event.getCause() != EntityDamageEvent.DamageCause.BLOCK_EXPLOSION) return;
+        Player owner = explosionOwner(event.getDamageSource().getDirectEntity());
+        if (owner != null && event.getEntity() instanceof LivingEntity target && !effects.enemy(owner, target)) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBlocks(EntityExplodeEvent event) {
+        Player owner = explosionOwner(event.getEntity());
+        if (owner != null && plugin.getWorldGuardManager().isAvailable()) {
+            event.blockList().removeIf(block -> !plugin.getWorldGuardManager().isLocationAllowed(block.getLocation(), owner));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDetonate(EntityExplodeEvent event) {
+        if (!tagged(event.getEntity())) return;
+        var tnt = (TNTPrimed) event.getEntity();
+        byte role = tnt.getPersistentDataContainer().get(mode, PersistentDataType.BYTE);
+        if (role == 2 || !(tnt.getSource() instanceof Player caster)) return;
+        Location impact = event.getLocation().clone();
+        if (!effects.allowed(caster, impact)) return;
+        if (role == 0) {
+            new StrikerStrikeTask(plugin, effects, caster, impact, at -> {
+                beamCaster = caster;
+                try {
+                    at.getWorld().createExplosion(at, 4f, false, true, caster);
+                } finally {
+                    beamCaster = null;
+                }
+            }).runTaskTimer(plugin, 1, 1);
+            return;
+        }
+        for (int x = -8; x <= 8; x += 4) {
+            for (int z = -8; z <= 8; z += 4) {
+                if (x * x + z * z > 100) continue;
+                Location sky = impact.clone().add(x, 0, z);
+                sky.setY(Math.min(impact.getWorld().getMaxHeight() - 1, impact.getY() + 28));
+                if (effects.allowed(caster, sky)) spawnCharge(caster, sky, new Vector(0, -0.75, 0), (byte) 2, 5f, 26);
+            }
+        }
     }
 }

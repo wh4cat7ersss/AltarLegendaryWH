@@ -13,7 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-/** Carve an ellipsoidal bowl one chunk at a time, starting at the impact point. */
+/** Carve a sphere from the impact point, including non-solid surface blocks. */
 public final class OrbitalCraterTask extends BukkitRunnable {
     private record Section(int x, int z) {}
     private record Ticket(World world, Section section) {}
@@ -26,6 +26,7 @@ public final class OrbitalCraterTask extends BukkitRunnable {
     private final AbilityEffects effects;
     private final int radius;
     private final int scanBudget;
+    private final long timeBudget;
     private final List<Section> sections = new ArrayList<>();
     private int index;
     private int column;
@@ -39,7 +40,8 @@ public final class OrbitalCraterTask extends BukkitRunnable {
         this.center = center.clone();
         this.world = center.getWorld();
         this.radius = radius;
-        this.scanBudget = plugin.getWorldGuardManager().isAvailable() ? 128 : 2048;
+        scanBudget = Math.max(0, plugin.getWeaponsConfig().getInt("nuke-remote.blocks-per-tick", 32768));
+        timeBudget = Math.max(1, plugin.getWeaponsConfig().getInt("nuke-remote.millis-per-tick", 12)) * 1_000_000L;
         effects = new AbilityEffects(plugin);
         int x = center.getBlockX(), z = center.getBlockZ();
         for (int cx = (x - radius) >> 4; cx <= (x + radius) >> 4; cx++) {
@@ -50,36 +52,53 @@ public final class OrbitalCraterTask extends BukkitRunnable {
 
     @Override
     public void run() {
-        Section section = sections.get(index);
+        int scanned = 0;
+        long deadline = System.nanoTime() + timeBudget;
+        while (index < sections.size() && (scanBudget == 0 || scanned < scanBudget && System.nanoTime() < deadline)) {
+            Section section = sections.get(index);
+            if (!pin(section)) return;
+            int batchSize = scanBudget == 0 ? 1024 : Math.min(1024, scanBudget - scanned);
+            scanned += carve(section, batchSize);
+            if (column == 256) advance();
+        }
+    }
+
+    private boolean pin(Section section) {
         if (held == null) {
-            if (pending == null && !world.isChunkLoaded(section.x, section.z)) {
+            if (scanBudget != 0 && pending == null && !world.isChunkLoaded(section.x, section.z)) {
                 pending = world.getChunkAtAsync(section.x, section.z, true);
             }
-            if (pending != null && !pending.isDone()) return;
+            if (pending != null && !pending.isDone()) return false;
             if (pending != null && pending.isCompletedExceptionally()) {
                 plugin.getLogger().warning("Orbital strike could not load chunk " + section + " in " + world.getName());
                 advance();
-                return;
+                return false;
             }
             // An async load's temporary ticket can expire before this scheduler tick.
             held = new Ticket(world, section);
             if (tickets.merge(held, 1, Integer::sum) == 1) world.addPluginChunkTicket(section.x, section.z, plugin);
             pending = null;
         }
+        return true;
+    }
+
+    private int carve(Section section, int budget) {
         List<Block> blocks = new ArrayList<>();
-        long deadline = System.nanoTime() + 2_000_000;
-        for (int scanned = 0; scanned < scanBudget && System.nanoTime() < deadline && column < 256; scanned++) {
+        int scanned = 0;
+        for (; scanned < budget && column < 256; scanned++) {
             int x = section.x * 16 + (column & 15);
             int z = section.z * 16 + (column >> 4);
             if (y == Integer.MIN_VALUE) {
-                double d = Math.hypot(x - center.getBlockX(), z - center.getBlockZ()) / radius;
-                if (d >= 1) {
+                int dx = x - center.getBlockX(), dz = z - center.getBlockZ();
+                int remaining = radius * radius - dx * dx - dz * dz;
+                if (remaining < 0) {
                     column++;
                     continue;
                 }
-                double height = Math.sqrt(1 - d * d);
-                bottom = Math.max(world.getMinHeight(), center.getBlockY() - (int) Math.ceil(radius * 0.6 * height));
-                y = Math.min(world.getHighestBlockYAt(x, z), center.getBlockY() + (int) Math.ceil(radius * height));
+                int height = (int) Math.sqrt(remaining);
+                bottom = Math.max(world.getMinHeight(), center.getBlockY() - height);
+                int surface = world.getHighestBlockYAt(x, z, org.bukkit.HeightMap.WORLD_SURFACE);
+                y = Math.min(surface, center.getBlockY() + height);
             }
             if (y >= bottom) {
                 var block = world.getBlockAt(x, y--, z);
@@ -90,7 +109,7 @@ public final class OrbitalCraterTask extends BukkitRunnable {
             }
         }
         effects.breakBlocks(caster, center, blocks);
-        if (column == 256) advance();
+        return scanned;
     }
 
     public static void releaseTickets(AltarLegendaryWH plugin) {
