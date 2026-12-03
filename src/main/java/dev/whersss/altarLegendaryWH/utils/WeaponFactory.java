@@ -50,7 +50,7 @@ public class WeaponFactory {
         return fallback;
     }
 
-    public static final int CURRENT_LORE_REVISION = 4;
+    public static final int CURRENT_LORE_REVISION = 5;
     public static final String ALTAR_WEAPON_KEY = "altar_weapon";
 
     public static void tagWeapon(ItemMeta meta, String weaponId) {
@@ -970,11 +970,12 @@ public class WeaponFactory {
                 line("&f" + getSymbol("crouch-rmb", "\uE80E") + " &6(Зажать ПКМ)",
                      "&f" + getSymbol("crouch-rmb", "\uE80E") + " &6(Hold RMB)"), blank(),
                 line("&7Срази жезлом моба или игрока.", "&7Slay a mob or player with the wand."),
-                line("&7Натяни жезл и отпусти, чтобы принять облик.", "&7Draw and release to wear their form."), blank(),
+                line("&7Натяни жезл и отпусти, чтобы принять облик.", "&7Draw and release to wear their form."),
+                line("&7Облик моба сохраняется при смене предмета.", "&7Mob forms persist when you switch items."), blank(),
                 line("&d&lЗаимствованная сила", "&d&lʙᴏʀʀᴏᴡᴇᴅ ᴘᴏᴡᴇʀ"),
                 line("&e[Shift + ЛКМ]", "&e[Crouch + LMB]"),
                 line("&7Примени врождённую способность моба.", "&7Use the captured mob’s innate ability."),
-                abilityCooldown("wand-of-illusion.power", 15), blank(),
+                blank(),
                 line("&8Натяни жезл ещё раз, чтобы снять облик.", "&8Draw and release again to shed the disguise.")));
     }
 
@@ -984,8 +985,7 @@ public class WeaponFactory {
                 line("&3&lЗвуковой бросок", "&3&lsᴏɴɪᴄ ʙʟᴀsᴛ"),
                 line("&b[Смена руки]", "&b[OffHand]"), blank(),
                 line("&bПосле зарядки клинок летит по прямой,", "&bAfter a short delay, throw your weapon"),
-                line("&bпробивая блоки и поражая врагов.", "&bwhere you look. It pierces blocks"),
-                line("&b", "&band damages enemies in its path."),
+                line("&bпроходя сквозь стены и поражая врагов.", "&bthrough walls, damaging enemies in its path."),
                 abilityCooldown("echo.blast", 40), blank(),
                 line("&3&lКрик эха", "&3&lᴇᴄʜᴏ sʜʀɪᴇᴋ"),
                 line("&b[Shift + Смена руки]", "&b[Crouch+OffHand]"), blank(),

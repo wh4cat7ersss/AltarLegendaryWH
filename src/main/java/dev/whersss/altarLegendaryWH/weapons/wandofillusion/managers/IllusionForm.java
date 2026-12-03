@@ -22,6 +22,7 @@ import java.util.Set;
 final class IllusionForm {
     final EntityType type;
     private final Interaction hitbox;
+    private final long expiresAtTick;
     private final TextDisplay label;
     private final IllusionProjection image;
     private final Set<Player> viewers = new HashSet<>();
@@ -30,8 +31,9 @@ final class IllusionForm {
     private boolean crouching;
 
     IllusionForm(Player owner, EntityType type, Component name, PlayerProfile skin,
-                 float width, float height, org.bukkit.NamespacedKey ownerKey) throws ReflectiveOperationException {
+                 float width, float height, org.bukkit.NamespacedKey ownerKey, int mobDurationSeconds) throws ReflectiveOperationException {
         this.type = type;
+        expiresAtTick = owner.getWorld().getGameTime() + 20L * Math.max(1, mobDurationSeconds);
         lastPosition = owner.getLocation();
         hitbox = owner.getWorld().createEntity(lastPosition, Interaction.class);
         // Dragon clients address their eight body parts by consecutive IDs after the root.
@@ -75,7 +77,8 @@ final class IllusionForm {
     }
 
     boolean valid(Player owner) {
-        return hitbox.isValid() && (label == null || label.isValid() && label.getVehicle() == hitbox) && owner.getWorld() == hitbox.getWorld();
+        return (type == EntityType.PLAYER || owner.getWorld().getGameTime() < expiresAtTick)
+                && hitbox.isValid() && (label == null || label.isValid() && label.getVehicle() == hitbox) && owner.getWorld() == hitbox.getWorld();
     }
 
     void move(Location destination) throws ReflectiveOperationException {

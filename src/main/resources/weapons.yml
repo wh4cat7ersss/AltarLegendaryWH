@@ -249,8 +249,8 @@ crazy-slots:
 
 # Cooldowns are in seconds.
 wand-of-illusion:
-  transform: {cooldown: 2}
-  power: {cooldown: 15}
+  transform: {cooldown: 2, mob-duration-seconds: 600}
+  power: {cooldown: 1}
 echo:
   blast: {cooldown: 40}
   shriek: {cooldown: 60}

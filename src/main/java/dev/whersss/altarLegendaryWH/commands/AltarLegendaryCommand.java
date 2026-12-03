@@ -142,15 +142,6 @@ public class AltarLegendaryCommand implements CommandExecutor {
             return true;
         }
 
-        if (subCommand.equals("recipes")) {
-            if (sender instanceof Player p) {
-                dev.whersss.altarLegendaryWH.menus.AltarRecipeBook.open(p, plugin, args.length > 1 ? args[1] : null);
-            } else {
-                sender.sendMessage(plugin.tr("Только для игроков.", "Players only."));
-            }
-            return true;
-        }
-
         if (subCommand.equals("discord")) {
             String text = plugin.tr(
                     "§6Заходите в мой дискорд чтобы скачать актуальный ресурспак к плагину: ",

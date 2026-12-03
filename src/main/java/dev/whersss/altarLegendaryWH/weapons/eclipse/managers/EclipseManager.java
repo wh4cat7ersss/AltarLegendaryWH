@@ -65,27 +65,36 @@ public final class EclipseManager {
         } else if (day) {
             if (!cooldowns.use(player, "eclipse.inferno.cooldown", 40)) return;
             player.getWorld().playSound(position, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1, 1.4f);
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                if (player.getWorld() != position.getWorld() || !effects.allowed(player, player.getLocation())) return;
-                Location feet = player.getLocation();
-                Location center = feet.clone().add(0, 0.8, 0);
-                boolean grounded = player.isOnGround() || !feet.clone().subtract(0, 0.15, 0).getBlock().isPassable();
-                Location shell = grounded ? feet.clone().add(0, 1.65, 0) : center;
-                // Render after the terrain burst so its smoke does not swallow the equator.
-                solarCaster = player;
-                try {
-                    center.getWorld().createExplosion(center, 2f, true, true, player);
-                } finally {
-                    solarCaster = null;
-                }
-                new BukkitRunnable() {
-                    int pulses;
-                    public void run() {
-                        if (!shell.isChunkLoaded() || pulses++ == 6) { cancel(); return; }
-                        flameSphere(shell);
+            new BukkitRunnable() {
+                int age;
+                Location shell;
+
+                public void run() {
+                    age++;
+                    if (age <= 10) {
+                        Location feet = player.getLocation();
+                        if (feet.getWorld() != position.getWorld() || !effects.allowed(player, feet)) {
+                            cancel();
+                            return;
+                        }
+                        boolean grounded = player.isOnGround() || !feet.clone().subtract(0, 0.15, 0).getBlock().isPassable();
+                        shell = feet.clone().add(0, grounded ? 2.55 : 0.9, 0);
+                        if (age == 10) {
+                            solarCaster = player;
+                            try {
+                                feet.getWorld().createExplosion(feet.clone().add(0, 0.8, 0), 2f, true, true, player);
+                            } finally {
+                                solarCaster = null;
+                            }
+                        }
                     }
-                }.runTaskTimer(plugin, 0, 1);
-            }, 10);
+                    if (!shell.isChunkLoaded() || age > 28) {
+                        cancel();
+                        return;
+                    }
+                    if (age % 3 == 1) flameSphere(shell, Math.min(1, 0.58 + age * 0.042));
+                }
+            }.runTaskTimer(plugin, 1, 1);
         } else if (player.isSneaking()) {
             if (!cooldowns.use(player, "eclipse.shadows.cooldown", 30)) return;
             player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 80, 0, false, false));
@@ -111,18 +120,28 @@ public final class EclipseManager {
         }
     }
 
-    private static void flameSphere(Location center) {
+    private static void flameSphere(Location center, double growth) {
         var random = java.util.concurrent.ThreadLocalRandom.current();
-        // Equal-area samples cover both poles. Vary depth as well as angle so the shell has a glowing interior.
-        for (int i = 0; i < 192; i++) {
-            double y = 2 * (i + random.nextDouble()) / 192 - 1;
-            double azimuth = random.nextDouble(2 * Math.PI);
-            double horizontal = Math.sqrt(1 - y * y);
-            double radius = 2.5 * (i % 4 == 0 ? Math.cbrt(random.nextDouble()) : random.nextDouble(0.93, 1));
-            center.getWorld().spawnParticle(Particle.FLAME, center.getX() + radius * horizontal * Math.cos(azimuth),
-                    center.getY() + radius * y, center.getZ() + radius * horizontal * Math.sin(azimuth),
-                    2, 0.035, 0.035, 0.035, 0, null, true);
+        double radius = 2.5 * growth;
+        double phase = random.nextDouble(2 * Math.PI);
+        // Keep the outline readable from the caster's eye level without stacking latitude rings.
+        for (int i = 0; i < 48; i++) {
+            double angle = phase + 2 * Math.PI * i / 48;
+            flame(center, radius * Math.cos(angle), random.nextDouble(-0.06, 0.06), radius * Math.sin(angle));
         }
+        // Rotate and jitter an equal-area spiral so every pulse covers both poles and the far side.
+        for (int i = 0; i < 144; i++) {
+            double y = 1 - 2 * (i + random.nextDouble()) / 144;
+            double angle = phase + i * Math.PI * (3 - Math.sqrt(5)) + random.nextDouble(-0.065, 0.065);
+            double distance = radius * random.nextDouble(0.97, 1);
+            double horizontal = distance * Math.sqrt(1 - y * y);
+            flame(center, horizontal * Math.cos(angle), distance * y, horizontal * Math.sin(angle));
+        }
+    }
+
+    private static void flame(Location center, double x, double y, double z) {
+        center.getWorld().spawnParticle(Particle.FLAME, center.getX() + x, center.getY() + y, center.getZ() + z,
+                1, 0, 0, 0, 0, null, true);
     }
 
     // Bukkit delivers the native explosion events synchronously during createExplosion.

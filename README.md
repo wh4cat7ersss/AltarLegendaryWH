@@ -17,7 +17,7 @@ Nuke Remote clears a sphere with the radius set by `nuke-remote.radius` in `weap
 
 ## Altar recipes
 
-Use `/al altar load echo` for a ready-made altar. Other built-in presets are `wand_of_illusion`, `eclipse`, `striker` and `nuke_remote`. Use `/al recipes [altar-id]` to browse the recipes.
+Use `/al altar load echo` for a ready-made altar. Other built-in presets are `wand_of_illusion`, `eclipse`, `striker` and `nuke_remote`. Each configured altar shows its ingredients above the pedestal.
 
 For a custom altar, use `/al altar create`, hold the reward and run `/al altar set item <id>`. Then hold each ingredient stack and use `/al altar set recipe <id>`. Setting a new reward clears the previous ingredients. Players right-click the altar with the ingredients in their inventory.
 

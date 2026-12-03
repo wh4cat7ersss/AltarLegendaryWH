@@ -409,13 +409,20 @@ public class AltarLegendaryWH extends JavaPlugin {
             weaponsFile = new File(getDataFolder(), "weapons.yml");
         }
         weaponsConfig = YamlConfiguration.loadConfiguration(weaponsFile);
-        if (!weaponsConfig.contains("nuke-remote.blocks-per-tick") || !weaponsConfig.contains("nuke-remote.millis-per-tick")) {
+        if (!weaponsConfig.contains("nuke-remote.blocks-per-tick") || !weaponsConfig.contains("nuke-remote.millis-per-tick")
+                || !weaponsConfig.contains("wand-of-illusion.transform.mob-duration-seconds")) {
+            if (!weaponsConfig.contains("wand-of-illusion.transform.mob-duration-seconds")) {
+                weaponsConfig.set("wand-of-illusion.transform.mob-duration-seconds", 600);
+                if (weaponsConfig.getInt("wand-of-illusion.power.cooldown", 15) == 15) {
+                    weaponsConfig.set("wand-of-illusion.power.cooldown", 1);
+                }
+            }
             if (!weaponsConfig.contains("nuke-remote.blocks-per-tick")) weaponsConfig.set("nuke-remote.blocks-per-tick", 32768);
             if (!weaponsConfig.contains("nuke-remote.millis-per-tick")) weaponsConfig.set("nuke-remote.millis-per-tick", 12);
             try {
                 weaponsConfig.save(weaponsFile);
             } catch (java.io.IOException ex) {
-                getLogger().warning("Could not save crater settings: " + ex.getMessage());
+                getLogger().warning("Could not save weapon settings: " + ex.getMessage());
             }
         }
     }

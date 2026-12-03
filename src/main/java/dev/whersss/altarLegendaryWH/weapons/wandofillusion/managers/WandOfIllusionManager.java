@@ -89,7 +89,8 @@ public final class WandOfIllusionManager {
         }
         item.setItemMeta(meta);
         player.getInventory().setItemInMainHand(item);
-        clear(player);
+        var current = forms.get(player.getUniqueId());
+        if (current != null && current.type == EntityType.PLAYER) clear(player);
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_PREPARE_MIRROR, 0.9f, 1.25f);
         player.sendActionBar(message(plugin.tr("Облик сохранён", "Form captured"), victim.name()));
     }
@@ -146,7 +147,8 @@ public final class WandOfIllusionManager {
             var appearance = type == EntityType.PLAYER ? skin(data) : null;
             var form = new IllusionForm(player, type, title, appearance,
                     data.getOrDefault(new NamespacedKey(plugin, "illusion_width"), PersistentDataType.FLOAT, 0.6f),
-                    data.getOrDefault(new NamespacedKey(plugin, "illusion_height"), PersistentDataType.FLOAT, 1.8f), avatarKey);
+                    data.getOrDefault(new NamespacedKey(plugin, "illusion_height"), PersistentDataType.FLOAT, 1.8f), avatarKey,
+                    plugin.getWeaponsConfig().getInt("wand-of-illusion.transform.mob-duration-seconds", 600));
             forms.put(player.getUniqueId(), form);
             updateFlight(player, type);
             visibility.setDisguised(player, true);
@@ -239,7 +241,7 @@ public final class WandOfIllusionManager {
             var avatar = forms.get(id);
             if (player == null) { forms.remove(id).remove(); continue; }
             if (!avatar.valid(player) || player.isDead()
-                    || !WeaponFactory.isAltarWeapon(player.getInventory().getItemInMainHand(), "wand_of_illusion")
+                    || avatar.type == EntityType.PLAYER && !WeaponFactory.isAltarWeapon(player.getInventory().getItemInMainHand(), "wand_of_illusion")
                     && !WeaponFactory.isAltarWeapon(player.getInventory().getItemInOffHand(), "wand_of_illusion")) clear(player);
             else {
                 try {

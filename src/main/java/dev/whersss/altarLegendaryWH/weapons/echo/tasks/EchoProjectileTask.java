@@ -5,16 +5,12 @@ import dev.whersss.altarLegendaryWH.utils.AbilityEffects;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -51,21 +47,11 @@ public final class EchoProjectileTask extends BukkitRunnable {
             finish();
             return;
         }
-        var blocks = new LinkedHashSet<Block>();
         for (int step = 0; step < 4; step++) {
             position.add(direction.clone().multiply(0.5));
             if (!effects.allowed(player, position)) {
                 finish();
                 return;
-            }
-            Block center = position.getBlock();
-            for (var face : BlockFace.values()) {
-                if (!face.isCartesian() && face != BlockFace.SELF) continue;
-                int x = center.getX() + face.getModX(), z = center.getZ() + face.getModZ();
-                if (world.isChunkLoaded(x >> 4, z >> 4)) {
-                    var block = center.getRelative(face);
-                    if (block.getType().isSolid()) blocks.add(block);
-                }
             }
             for (var target : world.getNearbyLivingEntities(position, 0.85)) {
                 if (effects.enemy(player, target) && hit.add(target.getUniqueId())) {
@@ -73,7 +59,6 @@ public final class EchoProjectileTask extends BukkitRunnable {
                 }
             }
         }
-        effects.breakBlocks(player, position, new ArrayList<>(blocks));
         blade.teleport(position);
         world.spawnParticle(Particle.SONIC_BOOM, position, 1);
         for (int i = 0; i < 6; i++) {

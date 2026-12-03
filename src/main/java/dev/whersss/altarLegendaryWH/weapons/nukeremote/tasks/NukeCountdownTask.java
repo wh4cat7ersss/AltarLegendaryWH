@@ -44,7 +44,7 @@ public final class NukeCountdownTask extends BukkitRunnable {
         this.coordinates = coordinates;
         this.countdown = countdown;
         radius = Math.clamp(plugin.getWeaponsConfig().getInt("nuke-remote.radius", 100), 1, 100);
-        warning = Bukkit.createBossBar(plugin.tr("Ты в зоне орбитального удара", "You are in the strike radius"), BarColor.YELLOW, BarStyle.SOLID);
+        warning = Bukkit.createBossBar(plugin.tr("ᴛы ʙ зонᴇ орбиᴛᴀльного удᴀрᴀ", "ʏᴏᴜ ᴀʀᴇ ɪɴ ᴛʜᴇ sᴛʀɪᴋᴇ ʀᴀᴅɪᴜs"), BarColor.YELLOW, BarStyle.SOLID);
         left = countdown;
     }
 
@@ -74,13 +74,13 @@ public final class NukeCountdownTask extends BukkitRunnable {
         }
         if (left == countdown || left % 10 == 0 || left <= 3) {
             String announcement = plugin.tr("Орбитальный удар через " + left + " с по координатам " + coordinates,
-                    "Nuke Remote will strike " + coordinates + " in " + left + "s");
+                    "Nuke Remote will strike " + coordinates + " in " + left + plugin.tr("с", "s"));
             Bukkit.broadcast(Component.text(announcement, net.kyori.adventure.text.format.NamedTextColor.YELLOW,
                     net.kyori.adventure.text.format.TextDecoration.BOLD));
             world.playSound(position, Sound.ENTITY_ELDER_GUARDIAN_CURSE, 2, 1.4f);
         }
         warning.setProgress((double) left / countdown);
-        warning.setTitle("§e§l" + plugin.tr("Ты в зоне орбитального удара", "You are in the strike radius") + " · " + left + "s");
+        warning.setTitle("§e§l" + plugin.tr("ᴛы ʙ зонᴇ орбиᴛᴀльного удᴀрᴀ", "ʏᴏᴜ ᴀʀᴇ ɪɴ ᴛʜᴇ sᴛʀɪᴋᴇ ʀᴀᴅɪᴜs") + " · " + left + plugin.tr("с", "s"));
         for (var viewer : Bukkit.getOnlinePlayers()) {
             if (viewer.getWorld() == world && viewer.getLocation().distanceSquared(position) <= radius * radius) warning.addPlayer(viewer);
             else warning.removePlayer(viewer);

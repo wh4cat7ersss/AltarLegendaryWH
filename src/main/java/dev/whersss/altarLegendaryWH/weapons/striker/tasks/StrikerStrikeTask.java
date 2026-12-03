@@ -15,11 +15,12 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.function.Consumer;
 
 public final class StrikerStrikeTask extends BukkitRunnable {
-    private static final int SHRINK_START = 50;
-    private static final int SHRINK_TICKS = 13;
+    private static final int SHRINK_START = 46;
+    private static final int SHRINK_TICKS = 11;
     private static final int WHITE_START = SHRINK_START + SHRINK_TICKS + 1;
     private static final int IMPACT_TICK = WHITE_START + 3;
-    private static final int WHITE_END = WHITE_START + 26;
+    private static final int WHITE_HALF = 11;
+    private static final int WHITE_END = WHITE_START + 2 * WHITE_HALF;
     private final AltarLegendaryWH plugin;
     private final AbilityEffects effects;
     private final Player caster;
@@ -89,8 +90,8 @@ public final class StrikerStrikeTask extends BukkitRunnable {
                         break;
                     }
                 }
-                for (int i = 0; i < 15; i++) {
-                    world.spawnParticle(Particle.ELECTRIC_SPARK, x, surface + 0.04 + i * 0.11, z, 1, 0, 0, 0, 0);
+                for (int i = 0; i < 26; i++) {
+                    world.spawnParticle(Particle.ELECTRIC_SPARK, x, surface + 0.04 + i * 0.15, z, 1, 0, 0, 0, 0);
                 }
             }
         }
@@ -109,7 +110,7 @@ public final class StrikerStrikeTask extends BukkitRunnable {
             impact.getWorld().playSound(impact, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 2, 0.65f);
         }
         if (age < WHITE_START) {
-            double width = age <= SHRINK_START ? 8 * Math.min(1, (age + 0.1) / 26.0)
+            double width = age <= SHRINK_START ? 8 * Math.min(1, (age + 0.1) / 22.0)
                     : Math.max(0.02, 8.0 * (WHITE_START - 1 - age) / SHRINK_TICKS);
             double angle = age * 0.048;
             pose(red, width, angle);
@@ -125,7 +126,7 @@ public final class StrikerStrikeTask extends BukkitRunnable {
                 flash = null;
             } else {
                 int t = age - WHITE_START;
-                double width = Math.max(0.02, 10.0 * Math.min(t, WHITE_END - age) / 13);
+                double width = Math.max(0.02, 10.0 * Math.min(t, WHITE_END - age) / WHITE_HALF);
                 pose(flash, width, WHITE_START * 0.048 + t * 0.014);
             }
         }

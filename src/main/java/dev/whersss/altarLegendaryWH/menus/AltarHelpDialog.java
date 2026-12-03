@@ -30,7 +30,7 @@ public class AltarHelpDialog {
 
         if (IS_DIALOG_SUPPORTED) {
             try {
-                PaperDialogHolder.open(player, plugin, ru);
+                PaperDialogHolder.open(player, ru);
                 return;
             } catch (Throwable ignored) {
             }
@@ -39,7 +39,7 @@ public class AltarHelpDialog {
     }
 
     private static class PaperDialogHolder {
-        static void open(Player player, AltarLegendaryWH plugin, boolean ru) {
+        static void open(Player player, boolean ru) {
             io.papermc.paper.dialog.Dialog dialog = io.papermc.paper.dialog.Dialog.create(factory -> {
                 Component title = TextUtils.shadow(Component.text(
                         ru ? "AltarLegendaryWH — Руководство" : "AltarLegendaryWH — Tutorial Guide",
@@ -49,83 +49,7 @@ public class AltarHelpDialog {
 
                 List<io.papermc.paper.registry.data.dialog.body.DialogBody> bodies = new ArrayList<>();
 
-                String tutorialText = ru ?
-                        """
-                        §6§l=== РУКОВОДСТВО ПО ПЛАГИНУ ===§r
-
-                        §e§l1. Алтари Спавна (/al altar):§r
-                        §7• §f/al altar give <игрок> §7— выдать предмет спавна алтаря
-                        §7• §f/al altar create §7— создать новый алтарь на месте
-                        §7• §f/al altar set item <id> §7— задай награду из основной руки
-                        §7• §f/al altar set recipe <id> §7— добавь ингредиент из руки
-                        §7• §f/al altar set cooldown <id> <сек> §7— задать время отката
-                        §7• §f/al altar save <id> <имя> §7— сохранить шаблон
-                        §7• При готовности алтаря проигрывается звук рога на весь сервер!
-
-                        §e§l2. Легендарные Оружия (/al):§r
-                        §7• §f/al show weapons §7— визуальное меню всех легендарок
-                        §7• §f/al show items §7— меню ядер, сердец и медной брони
-                        §7• §f/al give <оружие> <игрок> [киллы] §7— выдать оружие
-                        §7• §f/al cooldown reset <игрок> §7— сбросить все перезарядки
-
-                        §e§l3. Боевой Топор Паладина:§r
-                        §7• [Смена Руки] §6ᴄоᴋрушᴇниᴇ зᴇмли §7— призыв гигантского топора,
-                          наносящего прямой урон под лезвием и поднимающего волну блоков.
-                        §7• [Shift + Смена Руки] §6ᴄᴛойᴋоᴇ поглощᴇниᴇ §7— поглощение
-                          всего входящего урона на 5 сек с мощным взрывом в конце.
-
-                        §e§l4. бᴇзумныᴇ ᴄлоᴛы:§r
-                        §7• [ПКМ] Превращается в случайную легендарку на 30 сек!
-                        §7• Перезарядка: 60 секунд с таймером в BossBar.
-                        §7• Пул выпадающих оружий настраивается в weapons.yml.
-
-                        §e§l5. WorldGuard и Безопасные Зоны:§r
-                        §7• Флаг региона: §aaltar-weapons deny/allow§r
-                        §7• В зонах с deny способности, дисплеи и притягивания отключены.
-
-                        §e§l6. Союзники и Друзья:§r
-                        §7• Команды: §f/friendlist §7или §f/trust <add|remove|list>§r
-                        §7• Друзья полностью защищены от ваших легендарных способностей!
-                        """ :
-                        """
-                        §6§l=== PLUGIN TUTORIAL GUIDE ===§r
-
-                        §e§l1. Spawn Altars (/al altar):§r
-                        §7• §f/al altar give <player> §7— give the altar placer item
-                        §7• §f/al altar create §7— create a new altar at your spot
-                        §7• §f/al altar set item <id> §7— hold and set the reward first
-                        §7• §f/al altar set recipe <id> §7— hold and add each ingredient
-                        §7• §f/al altar set cooldown <id> <sec> §7— set altar cooldown
-                        §7• §f/al altar save <id> <name> §7— save a reusable template
-                        §7• When an altar is ready, a server-wide goat horn sound is broadcast!
-
-                        §e§l2. Legendary Weapons (/al):§r
-                        §7• §f/al show weapons §7— visual menu of all legendary weapons
-                        §7• §f/al show items §7— menu of cores, shards and copper armor
-                        §7• §f/al give <weapon> <player> [kills] §7— give specific weapon
-                        §7• §f/al cooldown reset <player> §7— reset player ability cooldowns
-
-                        §e§l3. Paladin's Battle Axe:§r
-                        §7• [Offhand] §6ᴇᴀʀᴛʜsʜᴀᴛᴛᴇʀ §7— summons a giant spectral axe,
-                          dealing heavy direct impact damage and an earth block shockwave.
-                        §7• [Shift + Offhand] §6sᴛᴀʟᴡᴀʀᴛ ᴀʙsᴏʀᴘᴛɪᴏɴ §7— absorbs all
-                          incoming damage for 5s then releases a powerful shockwave.
-
-                        §e§l4. ᴄʀᴀᴢʏ sʟᴏᴛs:§r
-                        §7• [RMB] Transforms into a random legendary weapon for 30 seconds!
-                        §7• Cooldown: 60 seconds with live BossBar countdown.
-                        §7• Drop pool is fully configurable in weapons.yml.
-
-                        §e§l5. WorldGuard & Safe Zones:§r
-                        §7• Region flag: §aaltar-weapons deny/allow§r
-                        §7• In deny zones, abilities, projectiles and pulls are strictly blocked.
-
-                        §e§l6. Allies & Friends:§r
-                        §7• Commands: §f/friendlist §7or §f/trust <add|remove|list>§r
-                        §7• Friends take zero damage from your legendary abilities!
-                        """;
-
-                bodies.add(io.papermc.paper.registry.data.dialog.body.DialogBody.plainMessage(TextUtils.legacy(tutorialText)));
+                bodies.add(io.papermc.paper.registry.data.dialog.body.DialogBody.plainMessage(guide(ru)));
 
                 io.papermc.paper.registry.data.dialog.DialogBase base = io.papermc.paper.registry.data.dialog.DialogBase.builder(title)
                         .externalTitle(title)
@@ -180,50 +104,46 @@ public class AltarHelpDialog {
     }
 
     public static void sendChatFallback(org.bukkit.command.CommandSender player, boolean ru) {
-        if (ru) {
-            TextUtils.sendMessage(player, TextUtils.legacy("""
-                    §6§l================== [AltarLegendaryWH — Обучение] ==================§r
-                    §e1. Алтари Спавна (/al altar):
-                    §7• §f/al altar give <игрок> §7— выдать спавнер алтаря
-                    §7• §f/al altar create §7— создать алтарь
-                    §7• §f/al altar set item <id> §7— задай награду из руки
-                    §7• §f/al altar set recipe <id> §7— добавь ингредиент из руки
-                    §e2. Легендарные Оружия:
-                    §7• §f/al show weapons §7— интерактивное меню оружий
-                    §7• §f/al show items §7— меню ядер, сердец и медной брони
-                    §7• §f/al give <оружие> <игрок> [киллы] §7— выдать предмет
-                    §e3. Боевой Топор Паладина:
-                    §7• [Смена Руки] §6ᴄоᴋрушᴇниᴇ зᴇмли §7(мощный удар и волна блоков)
-                    §7• [Shift + Смена Руки] §6ᴄᴛойᴋоᴇ поглощᴇниᴇ §7(поглощение урона на 5с)
-                    §e4. бᴇзумныᴇ ᴄлоᴛы:
-                    §7• [ПКМ] Случайная легендарка на 30с (настройка в weapons.yml)
-                    §e5. WorldGuard:
-                    §7• Флаг: §aaltar-weapons deny/allow
-                    §e6. Список друзей:
-                    §7• Команды: §f/friendlist §7или §f/trust <add|remove|list>
-                    §6§l================================================================§r"""));
-        } else {
-            TextUtils.sendMessage(player, TextUtils.legacy("""
-                    §6§l================ [AltarLegendaryWH — Tutorial] ================§r
-                    §e1. Spawn Altars (/al altar):
-                    §7• §f/al altar give <player> §7— give altar placer item
-                    §7• §f/al altar create §7— create altar
-                    §7• §f/al altar set item <id> §7— hold and set the reward first
-                    §7• §f/al altar set recipe <id> §7— hold and add each ingredient
-                    §e2. Legendary Weapons:
-                    §7• §f/al show weapons §7— interactive weapon menu
-                    §7• §f/al show items §7— items, cores, and armor menu
-                    §7• §f/al give <weapon> <player> [kills] §7— give weapon
-                    §e3. Paladin's Battle Axe:
-                    §7• [Offhand] §6ᴇᴀʀᴛʜsʜᴀᴛᴛᴇʀ §7(heavy direct impact & block wave)
-                    §7• [Shift + Offhand] §6sᴛᴀʟᴡᴀʀᴛ ᴀʙsᴏʀᴘᴛɪᴏɴ §7(absorb damage for 5s)
-                    §e4. ᴄʀᴀᴢʏ sʟᴏᴛs:
-                    §7• [RMB] Random legendary weapon for 30s (configured in weapons.yml)
-                    §e5. WorldGuard:
-                    §7• Flag: §aaltar-weapons deny/allow
-                    §e6. Friends:
-                    §7• Commands: §f/friendlist §7or §f/trust <add|remove|list>
-                    §6§l================================================================§r"""));
-        }
+        TextUtils.sendMessage(player, guide(ru));
+    }
+
+    private static Component guide(boolean ru) {
+        return TextUtils.legacy(ru ? """
+                §e§lАлтари§r
+                §7Прочитай рецепт над алтарём. Собери ингредиенты и нажми ПКМ по постаменту.
+                §f/al altar create §7— создать алтарь на своём месте.
+                §f/al altar set item <id> §7— взять награду в руку и назначить её алтарю.
+                §f/al altar set recipe <id> §7— добавить ингредиент из руки. Размер стопки задаёт количество.
+                §f/al altar help §7— все команды настройки алтаря.
+
+                §e§lОружие и предметы§r
+                §7Управление способностями указано в описании оружия.
+                §f/al show weapons §7и §f/al show items §7— открыть меню администратора.
+                §f/al give <предмет> <игрок> §7— выдать предмет.
+                §f/al cooldown reset <игрок> §7— сбросить перезарядки.
+
+                §e§lСоюзники и регионы§r
+                §f/trust add <игрок> §7— защитить союзника от твоих способностей.
+                §f/trust remove <игрок> §7— убрать союзника. §f/trust list §7— посмотреть список.
+                §7Флаг WorldGuard §faltar-weapons §7управляет способностями в регионе.
+                """ : """
+                §e§lAltars§r
+                §7Read the recipe above the altar. Bring the ingredients and right-click the pedestal.
+                §f/al altar create §7— place an altar at your location.
+                §f/al altar set item <id> §7— hold the reward and assign it to the altar.
+                §f/al altar set recipe <id> §7— add the ingredient in your hand. The stack size sets the quantity.
+                §f/al altar help §7— see all altar management commands.
+
+                §e§lWeapons and items§r
+                §7Each weapon lists its ability controls in its lore.
+                §f/al show weapons §7and §f/al show items §7— open the admin menus.
+                §f/al give <item> <player> §7— give an item.
+                §f/al cooldown reset <player> §7— reset ability cooldowns.
+
+                §e§lAllies and regions§r
+                §f/trust add <player> §7— protect an ally from your abilities.
+                §f/trust remove <player> §7— remove an ally. §f/trust list §7— show your allies.
+                §7The §faltar-weapons §7WorldGuard flag controls abilities in a region.
+                """);
     }
 }

@@ -168,7 +168,7 @@ final class BorrowedPowers {
         }
     }
 
-    private boolean ready(Player p) { return cooldowns.use(p, "wand-of-illusion.power.cooldown", 15); }
+    private boolean ready(Player p) { return cooldowns.useSilently(p, "wand-of-illusion.power.cooldown", 1); }
 
     private static void sound(Player p, Sound sound) { p.getWorld().playSound(p.getLocation(), sound, 1, 1); }
 
