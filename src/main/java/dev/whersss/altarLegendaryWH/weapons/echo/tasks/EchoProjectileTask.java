@@ -26,6 +26,8 @@ public final class EchoProjectileTask extends BukkitRunnable {
     private final Location position;
     private final Vector direction;
     private final World world;
+    private final Vector side;
+    private final Vector up;
     private final Set<UUID> hit = new HashSet<>();
     private int ticks;
 
@@ -38,6 +40,9 @@ public final class EchoProjectileTask extends BukkitRunnable {
         this.position = position;
         this.direction = direction;
         this.world = position.getWorld();
+        Vector axis = Math.abs(direction.getY()) < 0.9 ? new Vector(0, 1, 0) : new Vector(1, 0, 0);
+        side = direction.clone().crossProduct(axis).normalize();
+        up = direction.clone().crossProduct(side).normalize();
     }
 
     @Override
@@ -71,7 +76,11 @@ public final class EchoProjectileTask extends BukkitRunnable {
         effects.breakBlocks(player, position, new ArrayList<>(blocks));
         blade.teleport(position);
         world.spawnParticle(Particle.SONIC_BOOM, position, 1);
-        world.spawnParticle(Particle.SOUL_FIRE_FLAME, position, 6, 0.22, 0.22, 0.22, 0.015);
+        for (int i = 0; i < 6; i++) {
+            double angle = ticks * 0.57 + i * Math.PI / 3;
+            Vector outward = side.clone().multiply(Math.cos(angle)).add(up.clone().multiply(Math.sin(angle)));
+            world.spawnParticle(Particle.SOUL_FIRE_FLAME, position, 0, outward.getX(), outward.getY(), outward.getZ(), 0.19);
+        }
     }
 
     private void finish() {

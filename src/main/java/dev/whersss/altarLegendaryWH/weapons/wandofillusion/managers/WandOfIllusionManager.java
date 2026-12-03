@@ -35,6 +35,8 @@ public final class WandOfIllusionManager {
     private final AbilityCooldowns cooldowns;
     private final AbilityEffects effects;
     private final PlayerVisibilityManager visibility;
+    private final BorrowedPowers powers;
+    private final NamespacedKey flightKey;
     private final NamespacedKey formKey;
     private final NamespacedKey skinKey;
     private final NamespacedKey avatarKey;
@@ -45,12 +47,15 @@ public final class WandOfIllusionManager {
         this.visibility = visibility;
         cooldowns = new AbilityCooldowns(plugin);
         effects = new AbilityEffects(plugin);
+        powers = new BorrowedPowers(plugin, effects, cooldowns);
+        flightKey = new NamespacedKey(plugin, "illusion_flight");
         formKey = new NamespacedKey(plugin, "illusion_form");
         skinKey = new NamespacedKey(plugin, "illusion_skin");
         avatarKey = new NamespacedKey(plugin, "illusion_owner");
     }
 
     public void start() {
+        Bukkit.getOnlinePlayers().forEach(this::restoreFlight);
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1, 1);
     }
 
@@ -85,7 +90,7 @@ public final class WandOfIllusionManager {
         item.setItemMeta(meta);
         player.getInventory().setItemInMainHand(item);
         clear(player);
-        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1, 1.4f);
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_PREPARE_MIRROR, 0.9f, 1.25f);
         player.sendActionBar(message(plugin.tr("Облик сохранён", "Form captured"), victim.name()));
     }
 
@@ -97,21 +102,26 @@ public final class WandOfIllusionManager {
             player.sendActionBar(Component.text(plugin.tr("Победи моба или игрока жезлом, чтобы сохранить облик.", "Defeat a mob or player with the wand to capture their form."), NamedTextColor.GOLD));
             return false;
         }
-        if (forms.containsKey(player.getUniqueId())) return true;
+        if (forms.containsKey(player.getUniqueId())) {
+            clear(player);
+            return true;
+        }
         if (!cooldowns.use(player, "wand-of-illusion.transform.cooldown", 2)) return true;
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_CAST_SPELL, 1, 1);
         player.getWorld().spawnParticle(Particle.SQUID_INK, player.getEyeLocation(), 24, 0.35, 0.6, 0.35, 0.05);
         transform(player, EntityType.valueOf(stored), data);
         return true;
     }
 
-    public void useFormPower(Player player) {
-        if (!forms.containsKey(player.getUniqueId()) || !effects.allowed(player, player.getLocation())) return;
-        power(player, forms.get(player.getUniqueId()).type);
+    public boolean useFormPower(Player player) {
+        var form = forms.get(player.getUniqueId());
+        if (form == null) return false;
+        if (effects.allowed(player, player.getLocation())) powers.cast(player, form.type, () -> forms.get(player.getUniqueId()) == form);
+        return true;
     }
 
     private static Component message(String title, Component name) {
-        return Component.text("✦ ", NamedTextColor.GOLD).append(Component.text(title + " ", NamedTextColor.LIGHT_PURPLE))
-                .append(name.color(NamedTextColor.YELLOW));
+        return Component.text(title + " ", NamedTextColor.LIGHT_PURPLE).append(name.color(NamedTextColor.YELLOW));
     }
 
     private PlayerProfile skin(PersistentDataContainer data) {
@@ -138,6 +148,7 @@ public final class WandOfIllusionManager {
                     data.getOrDefault(new NamespacedKey(plugin, "illusion_width"), PersistentDataType.FLOAT, 0.6f),
                     data.getOrDefault(new NamespacedKey(plugin, "illusion_height"), PersistentDataType.FLOAT, 1.8f), avatarKey);
             forms.put(player.getUniqueId(), form);
+            updateFlight(player, type);
             visibility.setDisguised(player, true);
             player.sendActionBar(message(plugin.tr("Облик принят", "Disguised as"), title));
             player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 1, 1);
@@ -190,48 +201,35 @@ public final class WandOfIllusionManager {
         return id == null ? null : UUID.fromString(id);
     }
 
-    private void power(Player player, EntityType type) {
-        if (!cooldowns.use(player, "wand-of-illusion.power.cooldown", 15)) return;
-        var position = player.getLocation();
-        switch (type) {
-            case ENDERMAN -> {
-                var block = player.getTargetBlockExact(24);
-                if (block != null) {
-                    Location dest = block.getLocation().add(0.5, 1, 0.5);
-                    dest.setDirection(position.getDirection());
-                    if (dest.getBlock().isPassable() && dest.clone().add(0, 1, 0).getBlock().isPassable() && effects.allowed(player, dest)) player.teleport(dest);
-                }
-                player.getWorld().playSound(position, Sound.ENTITY_ENDERMAN_TELEPORT, 1, 1);
+    private void updateFlight(Player player, EntityType type) {
+        boolean airborne = switch (type) {
+            case WITHER, ENDER_DRAGON, GHAST, HAPPY_GHAST, BLAZE, VEX, PHANTOM, ALLAY, BEE, BAT, PARROT -> true;
+            default -> false;
+        };
+        if (airborne && effects.allowed(player, player.getLocation())) {
+            if (!player.getAllowFlight()) {
+                player.getPersistentDataContainer().set(flightKey, PersistentDataType.BOOLEAN, true);
+                player.setAllowFlight(true);
             }
-            case SQUID, GLOW_SQUID, DOLPHIN, TURTLE, COD, SALMON -> {
-                player.addPotionEffect(new PotionEffect(PotionEffectType.DOLPHINS_GRACE, 120, 0));
-                player.addPotionEffect(new PotionEffect(PotionEffectType.WATER_BREATHING, 200, 0));
-                player.getWorld().spawnParticle(Particle.BUBBLE_POP, position, 28, 0.5, 0.5, 0.5, 0.08);
-            }
-            case SPIDER, CAVE_SPIDER, RABBIT, SLIME -> {
-                player.setVelocity(position.getDirection().multiply(0.9).setY(0.85));
-                player.getWorld().playSound(position, Sound.ENTITY_SLIME_JUMP, 1, 1);
-            }
-            case CREEPER -> effects.burst(player, position, 5, 8);
-            case WARDEN, ELDER_GUARDIAN, GUARDIAN -> {
-                player.getWorld().playSound(position, Sound.ENTITY_WARDEN_SONIC_BOOM, 1, 1);
-                effects.beam(player, 24, 8, Particle.SONIC_BOOM);
-            }
-            case BLAZE, GHAST, ENDER_DRAGON, WITHER -> {
-                player.getWorld().playSound(position, Sound.ENTITY_BLAZE_SHOOT, 1, 0.8f);
-                effects.beam(player, 28, 6, Particle.FLAME);
-            }
-            default -> {
-                player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 80, 1));
-                player.getWorld().spawnParticle(Particle.PORTAL, player.getEyeLocation(), 30, 0.4, 0.5, 0.4, 0.1);
-                player.playSound(position, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 1, 1.3f);
-            }
-        }
+        } else restoreFlight(player);
+    }
+
+    public void restoreFlight(Player player) {
+        if (!player.getPersistentDataContainer().has(flightKey)) return;
+        player.getPersistentDataContainer().remove(flightKey);
+        if (player.getGameMode() == org.bukkit.GameMode.CREATIVE || player.getGameMode() == org.bukkit.GameMode.SPECTATOR) return;
+        player.setFlying(false);
+        player.setAllowFlight(false);
+        player.setFallDistance(0);
     }
 
     public void clear(Player player) {
         var avatar = forms.remove(player.getUniqueId());
-        if (avatar != null) avatar.remove();
+        if (avatar != null) {
+            avatar.remove();
+            player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.9f, 0.75f);
+        }
+        restoreFlight(player);
         visibility.setDisguised(player, false);
     }
 
@@ -246,6 +244,7 @@ public final class WandOfIllusionManager {
             else {
                 try {
                     avatar.update(player);
+                    if (player.getTicksLived() % 10 == 0) updateFlight(player, avatar.type);
                 } catch (ReflectiveOperationException | RuntimeException e) {
                     failed(player, e);
                     continue;

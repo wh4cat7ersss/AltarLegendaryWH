@@ -50,7 +50,7 @@ public class WeaponFactory {
         return fallback;
     }
 
-    public static final int CURRENT_LORE_REVISION = 3;
+    public static final int CURRENT_LORE_REVISION = 4;
     public static final String ALTAR_WEAPON_KEY = "altar_weapon";
 
     public static void tagWeapon(ItemMeta meta, String weaponId) {
@@ -972,10 +972,10 @@ public class WeaponFactory {
                 line("&7Срази жезлом моба или игрока.", "&7Slay a mob or player with the wand."),
                 line("&7Натяни жезл и отпусти, чтобы принять облик.", "&7Draw and release to wear their form."), blank(),
                 line("&d&lЗаимствованная сила", "&d&lʙᴏʀʀᴏᴡᴇᴅ ᴘᴏᴡᴇʀ"),
-                line("&e[Смена руки]", "&e[OffHand]"),
-                line("&7Пробуди способность своего облика.", "&7Invoke the power of your captured form."),
+                line("&e[Shift + ЛКМ]", "&e[Crouch + LMB]"),
+                line("&7Примени врождённую способность моба.", "&7Use the captured mob’s innate ability."),
                 abilityCooldown("wand-of-illusion.power", 15), blank(),
-                line("&8Shift + ЛКМ — снять облик.", "&8Sneak + attack to shed the disguise.")));
+                line("&8Натяни жезл ещё раз, чтобы снять облик.", "&8Draw and release again to shed the disguise.")));
     }
 
     public static ItemStack getEcho() {
@@ -1023,13 +1023,15 @@ public class WeaponFactory {
     public static ItemStack getStriker() {
         return createAltarWeapon("striker", gradientTitle("#bd222e", "#ff8e72", "#bd222e", tr("Страйкер", "sᴛʀɪᴋᴇʀ")),
                 Material.BOW, 1, "red", lore(
-                line("&e[Смена руки] &7Сменить режим TNT.", "&e[OffHand] &7Switch TNT firing mode."), blank(),
+                line("&7Выстрел из лука выпускает зажжённый TNT.", "&7Shoot the bow to launch primed TNT."), blank(),
                 line("&c&lПробивающий выстрел", "&c&lsᴛᴀʙ sʜᴏᴛ"),
+                line("&e[Смена руки]", "&e[OffHand]"),
                 line("&cПробивает землю серией взрывов сверху вниз.", "&cA column of blasts drills into the earth."),
                 abilityCooldown("striker.stab", 60), blank(),
                 line("&c&lОрбитальный залп", "&c&lᴏʀʙɪᴛᴀʟ sʜᴏᴛ"),
+                line("&e[Shift + Смена руки]", "&e[Crouch+OffHand]"),
                 line("&cСверху падает залп усиленного TNT", "&cRain primed TNT onto the spot"),
-                line("&cв точку взрыва снаряда.", "&cwhere your charge explodes."),
+                line("&cна место, куда ты смотришь.", "&cyou are looking at."),
                 abilityCooldown("striker.orbital", 120)));
     }
 

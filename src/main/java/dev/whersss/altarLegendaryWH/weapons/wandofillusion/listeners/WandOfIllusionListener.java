@@ -5,7 +5,8 @@ import dev.whersss.altarLegendaryWH.weapons.wandofillusion.managers.WandOfIllusi
 import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Trident;
-import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -37,8 +38,7 @@ public final class WandOfIllusionListener implements Listener {
     public void onInteract(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND || !WeaponFactory.isAltarWeapon(event.getItem(), "wand_of_illusion")) return;
         var player = event.getPlayer();
-        if (player.isSneaking() && event.getAction().isLeftClick()) {
-            manager.clear(player);
+        if (player.isSneaking() && event.getAction().isLeftClick() && manager.useFormPower(player)) {
             event.setCancelled(true);
         }
     }
@@ -52,12 +52,15 @@ public final class WandOfIllusionListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onSwap(PlayerSwapHandItemsEvent event) {
+    public void onAttack(PrePlayerAttackEntityEvent event) {
         var player = event.getPlayer();
-        var wand = player.getInventory().getItemInMainHand();
-        if (!WeaponFactory.isAltarWeapon(wand, "wand_of_illusion")) return;
-        event.setCancelled(true);
-        manager.useFormPower(player);
+        if (player.isSneaking() && WeaponFactory.isAltarWeapon(player.getInventory().getItemInMainHand(), "wand_of_illusion")
+                && manager.useFormPower(player)) event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        manager.restoreFlight(event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

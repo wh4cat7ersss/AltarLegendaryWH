@@ -48,7 +48,7 @@ final class IllusionForm {
         try {
             if (!hitbox.spawnAt(lastPosition)) throw new IllegalStateException("Could not spawn the disguise hitbox");
             image = new IllusionProjection(hitbox, type, skin);
-            label = owner.getWorld().spawn(lastPosition, TextDisplay.class, tag -> {
+            label = type == EntityType.PLAYER ? owner.getWorld().spawn(lastPosition, TextDisplay.class, tag -> {
                 tag.setPersistent(false);
                 tag.text(name);
                 tag.setBillboard(Display.Billboard.CENTER);
@@ -57,12 +57,12 @@ final class IllusionForm {
                 var transform = tag.getTransformation();
                 transform.getTranslation().y = 0.25f;
                 tag.setTransformation(transform);
-            });
+            }) : null;
         } catch (ReflectiveOperationException | RuntimeException e) {
             hitbox.remove();
             throw e;
         }
-        if (!hitbox.addPassenger(label)) {
+        if (label != null && !hitbox.addPassenger(label)) {
             label.remove();
             hitbox.remove();
             throw new IllegalStateException("Could not mount the disguise name tag");
@@ -75,7 +75,7 @@ final class IllusionForm {
     }
 
     boolean valid(Player owner) {
-        return hitbox.isValid() && label.isValid() && label.getVehicle() == hitbox && owner.getWorld() == hitbox.getWorld();
+        return hitbox.isValid() && (label == null || label.isValid() && label.getVehicle() == hitbox) && owner.getWorld() == hitbox.getWorld();
     }
 
     void move(Location destination) throws ReflectiveOperationException {
@@ -88,8 +88,8 @@ final class IllusionForm {
 
     void update(Player owner) throws ReflectiveOperationException {
         move(owner.getLocation());
-        // The text passenger is normally tracked by Paper. Its tracking set follows joins, range and chunk visibility.
-        Set<Player> tracked = label.getTrackedBy();
+        var tracked = label == null ? hitbox.getWorld().getNearbyPlayers(lastPosition, 80,
+                viewer -> viewer.isChunkSent(lastPosition.getChunk().getChunkKey())) : label.getTrackedBy();
         for (var it = viewers.iterator(); it.hasNext();) {
             var viewer = it.next();
             if (!tracked.contains(viewer)) {
@@ -130,7 +130,7 @@ final class IllusionForm {
             AltarLegendaryWH.getInstance().getLogger().log(java.util.logging.Level.WARNING, "Could not remove disguise packets", e);
         } finally {
             viewers.clear();
-            label.remove();
+            if (label != null) label.remove();
             hitbox.remove();
         }
     }

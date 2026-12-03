@@ -123,7 +123,7 @@ final class IllusionProjection {
         send(viewer, api.spawn.newInstance(id, uuid, at.x(), at.y(), at.z(), at.getPitch(), at.getYaw(),
                 entityType, 0, api.zero, (double) at.getYaw()));
         send(viewer, appearance);
-        send(viewer, api.passengers.newInstance(anchor));
+        if (addProfile != null) send(viewer, api.passengers.newInstance(anchor));
     }
 
     void move(Collection<Player> viewers, float yaw) throws ReflectiveOperationException {

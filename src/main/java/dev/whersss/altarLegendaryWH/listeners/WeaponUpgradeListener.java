@@ -28,7 +28,9 @@ public final class WeaponUpgradeListener implements Listener {
         var data = item.getPersistentDataContainer();
         int version = data.getOrDefault(revision, PersistentDataType.INTEGER, 0);
         String id = data.getOrDefault(weapon, PersistentDataType.STRING, "");
-        if (version >= WeaponFactory.CURRENT_LORE_REVISION || version == 2 && !id.equals("eclipse")) return false;
+        if (version >= WeaponFactory.CURRENT_LORE_REVISION) return false;
+        if (version >= 2 && (id.equals("echo") || id.equals("nuke_remote"))) return false;
+        if (version >= 3 && id.equals("eclipse")) return false;
         return switch (id) {
             case "echo", "eclipse", "striker", "nuke_remote", "wand_of_illusion" -> true;
             default -> false;

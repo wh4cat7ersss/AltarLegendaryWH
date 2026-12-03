@@ -442,7 +442,7 @@ public class EarthGauntletManager implements Listener {
             bossBarManager.setDebuffBar(pVictim, plugin.tr("§4§l!! §c§lзᴀляпᴀнный грязью §4§l!!", "§4§l!! §c§lᴍᴜᴅᴅᴇᴅ §4§l!!"), debuffTime);
         }
 
-        bossBarManager.setActiveBar(p, "PullPrompt", plugin.tr("§2§l!! §a§lприᴛянуᴛь цᴇль §2§l!!", "§2§l!! §a§lᴩᴜʟʟ ᴛᴀʀɢᴇᴛ §2§l!!"), debuffTime);
+        bossBarManager.setActiveBar(p, "PullPrompt", plugin.tr("§2§l!! §a§lприᴛянуᴛь цᴇль §2§l!!", "§2§l!! §a§lᴘᴜʟʟ ᴛᴀʀɢᴇᴛ §2§l!!"), debuffTime);
 
         pullableTargets.put(p.getUniqueId(), victim.getUniqueId());
         activeMudTrails.put(p.getUniqueId(), trail);

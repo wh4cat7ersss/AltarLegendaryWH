@@ -6,10 +6,10 @@ Give your SMP a reason to explore an ancient city, hunt a Wither, or trade for t
 
 | Weapon | What it does |
 | --- | --- |
-| **Wand of Illusion** | Capture a mob or player's form by killing them with the wand. Draw and release it to transform, press F to use the form's power, or sneak and left-click to step out of the disguise. |
+| **Wand of Illusion** | Capture a mob or player's form by killing them with the wand. Draw and release to transform. Sneak and left-click to use the captured mob’s innate power. Draw and release again to shed the disguise. Flying forms such as the Wither grant flight while disguised. |
 | **Echo** | Launch Echo through enemies and blocks with a Warden sonic boom. Its expanding shriek blinds, slows and darkens enemies within 7 blocks and reveals targets out to 16. |
 | **Eclipse** | By day, press F to dash with a trail of yellow stars. Sneak and press F to ignite the terrain in a sphere of flame. By night, launch exploding stars or disappear in smoke for four seconds. |
-| **Striker** | Press F to switch modes. Every shot fires primed TNT with a four-second fuse. Stab Shot grows into a rotating blast column. Orbital Shot rains 36 power-5 charges across the impact area. Shots fired during the selected mode’s cooldown explode as ordinary TNT. |
+| **Striker** | Shoot primed TNT with the bow. Aim and press F for Stab Shot, or sneak and press F for Orbital Shot. Stab Shot contracts into a white flash before three power-4 blasts erupt on each level. Orbital Shot drops 36 power-5 charges around the target. |
 | **Nuke Remote** | Aim at a block and press F. The server sees the coordinates, players in range get a warning bar, and an orbital charge descends. Everyone hears the impact. It deals lethal damage and clears a sphere above and below the mark. |
 
 The full arsenal also includes Bone Blade, Withered Bone Blade, BloodLust, Frost Scythe, Vulcan’s Crossbow, Pure Blade, Nightpiercer, Shadow Blade, Cutlass, Knightfall, Earth Gauntlet, Pale Gun, Windweaver, Hyperion, Paladin’s Battle Axe and Crazy Slots. Each weapon lists its controls in its lore.

@@ -70,7 +70,7 @@ public final class EclipseManager {
                 Location feet = player.getLocation();
                 Location center = feet.clone().add(0, 0.8, 0);
                 boolean grounded = player.isOnGround() || !feet.clone().subtract(0, 0.15, 0).getBlock().isPassable();
-                Location shell = grounded ? feet.clone().add(0, 2.55, 0) : center;
+                Location shell = grounded ? feet.clone().add(0, 1.65, 0) : center;
                 // Render after the terrain burst so its smoke does not swallow the equator.
                 solarCaster = player;
                 try {
@@ -78,10 +78,13 @@ public final class EclipseManager {
                 } finally {
                     solarCaster = null;
                 }
-                flameSphere(shell);
-                Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                    if (shell.isChunkLoaded()) flameSphere(shell);
-                }, 3);
+                new BukkitRunnable() {
+                    int pulses;
+                    public void run() {
+                        if (!shell.isChunkLoaded() || pulses++ == 6) { cancel(); return; }
+                        flameSphere(shell);
+                    }
+                }.runTaskTimer(plugin, 0, 1);
             }, 10);
         } else if (player.isSneaking()) {
             if (!cooldowns.use(player, "eclipse.shadows.cooldown", 30)) return;
@@ -109,17 +112,16 @@ public final class EclipseManager {
     }
 
     private static void flameSphere(Location center) {
-        final double radius = 2.5;
-        for (int latitude = -10; latitude <= 10; latitude++) {
-            double phi = latitude * Math.PI / 20;
-            double ring = radius * Math.cos(phi);
-            int points = Math.max(1, (int) Math.round(56 * Math.cos(phi)));
-            double y = center.getY() + radius * Math.sin(phi);
-            for (int i = 0; i < points; i++) {
-                double theta = 2 * Math.PI * (i + 0.5 * (latitude & 1)) / points;
-                center.getWorld().spawnParticle(Particle.FLAME, center.getX() + ring * Math.cos(theta),
-                        y, center.getZ() + ring * Math.sin(theta), 1, 0, 0, 0, 0);
-            }
+        var random = java.util.concurrent.ThreadLocalRandom.current();
+        // Equal-area samples cover both poles. Vary depth as well as angle so the shell has a glowing interior.
+        for (int i = 0; i < 192; i++) {
+            double y = 2 * (i + random.nextDouble()) / 192 - 1;
+            double azimuth = random.nextDouble(2 * Math.PI);
+            double horizontal = Math.sqrt(1 - y * y);
+            double radius = 2.5 * (i % 4 == 0 ? Math.cbrt(random.nextDouble()) : random.nextDouble(0.93, 1));
+            center.getWorld().spawnParticle(Particle.FLAME, center.getX() + radius * horizontal * Math.cos(azimuth),
+                    center.getY() + radius * y, center.getZ() + radius * horizontal * Math.sin(azimuth),
+                    2, 0.035, 0.035, 0.035, 0, null, true);
         }
     }
 

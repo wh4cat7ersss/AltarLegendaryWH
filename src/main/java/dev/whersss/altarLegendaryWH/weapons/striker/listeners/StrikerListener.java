@@ -24,15 +24,13 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 public final class StrikerListener implements Listener {
     private final AltarLegendaryWH plugin;
     private final AbilityCooldowns cooldowns;
     private final AbilityEffects effects;
-    private final NamespacedKey mode;
-    private static final byte STAB = 0, ORBITAL = 1, ORBITAL_TNT = 2, ORDINARY = 3;
+    private final NamespacedKey chargeKey;
     private static final int ORBITAL_COUNT = 36;
     private Player beamCaster;
 
@@ -40,7 +38,7 @@ public final class StrikerListener implements Listener {
         this.plugin = plugin;
         cooldowns = new AbilityCooldowns(plugin);
         effects = new AbilityEffects(plugin);
-        mode = new NamespacedKey(plugin, "striker_orbital");
+        chargeKey = new NamespacedKey(plugin, "striker_charge");
     }
 
     public void resetCooldowns(Player player) {
@@ -53,46 +51,43 @@ public final class StrikerListener implements Listener {
         var held = player.getInventory().getItemInMainHand();
         if (!WeaponFactory.isAltarWeapon(held, "striker")) return;
         event.setCancelled(true);
-        switchMode(player, held);
-    }
-
-    private void switchMode(Player player, ItemStack bow) {
-        var meta = bow.getItemMeta();
-        boolean orbital = !meta.getPersistentDataContainer().has(mode);
-        if (orbital) meta.getPersistentDataContainer().set(mode, PersistentDataType.BYTE, (byte) 1);
-        else meta.getPersistentDataContainer().remove(mode);
-        bow.setItemMeta(meta);
-        player.getInventory().setItemInMainHand(bow);
-        player.sendActionBar(Component.text(orbital
-                ? plugin.tr("Орбитальный залп", "Orbital Shot") : plugin.tr("Пробивающий луч", "Stab Shot")));
-        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, orbital ? 1.4f : 0.8f);
+        var eye = player.getEyeLocation();
+        var hit = player.getWorld().rayTrace(eye, eye.getDirection(), 100, org.bukkit.FluidCollisionMode.NEVER, true,
+                0.15, e -> e instanceof LivingEntity living && effects.enemy(player, living));
+        if (hit == null) {
+            player.sendActionBar(Component.text(plugin.tr("Наведи прицел на цель в пределах 100 блоков.", "Aim at a target within 100 blocks.")));
+            return;
+        }
+        Location impact = hit.getHitPosition().toLocation(player.getWorld());
+        boolean orbital = player.isSneaking();
+        if (!effects.allowed(player, player.getLocation()) || !effects.allowed(player, impact)
+                || !cooldowns.use(player, orbital ? "striker.orbital.cooldown" : "striker.stab.cooldown", orbital ? 120 : 60)) return;
+        player.swingMainHand();
+        if (orbital) orbitalShot(player, impact);
+        else new StrikerStrikeTask(plugin, effects, player, impact, at -> blast(player, at)).runTaskTimer(plugin, 1, 1);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onShoot(EntityShootBowEvent event) {
         if (!(event.getEntity() instanceof Player player) || !WeaponFactory.isAltarWeapon(event.getBow(), "striker")) return;
-        boolean orbital = event.getBow().getItemMeta().getPersistentDataContainer().has(mode);
         var arrow = event.getProjectile();
         if (!effects.allowed(player, arrow.getLocation())) {
             event.setCancelled(true);
             return;
         }
-        boolean armed = cooldowns.use(player, orbital ? "striker.orbital.cooldown" : "striker.stab.cooldown",
-                orbital ? 120 : 60);
-        byte role = armed ? (orbital ? ORBITAL : STAB) : ORDINARY;
-        var charge = spawnCharge(player, arrow.getLocation(), arrow.getVelocity(), role, armed ? 2f : 4f);
+        var charge = spawnCharge(player, arrow.getLocation(), arrow.getVelocity(), 4f);
         event.setProjectile(charge);
         player.getWorld().playSound(charge.getLocation(), Sound.ENTITY_TNT_PRIMED, 1, 1.3f);
     }
 
-    private TNTPrimed spawnCharge(Player caster, Location at, Vector velocity, byte role, float power) {
+    private TNTPrimed spawnCharge(Player caster, Location at, Vector velocity, float power) {
         var tnt = at.getWorld().spawn(at, TNTPrimed.class, e -> {
             e.setSource(caster);
             e.setPersistent(false);
             e.setYield(power);
             e.setFuseTicks(80);
             e.setVelocity(velocity);
-            e.getPersistentDataContainer().set(mode, PersistentDataType.BYTE, role);
+            e.getPersistentDataContainer().set(chargeKey, PersistentDataType.BYTE, (byte) 1);
         });
         plugin.getVisualCleanupManager().track(tnt);
         return tnt;
@@ -104,7 +99,7 @@ public final class StrikerListener implements Listener {
     }
 
     private boolean tagged(Entity entity) {
-        return entity instanceof TNTPrimed && entity.getPersistentDataContainer().has(mode, PersistentDataType.BYTE);
+        return entity instanceof TNTPrimed && entity.getPersistentDataContainer().has(chargeKey, PersistentDataType.BYTE);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -135,25 +130,16 @@ public final class StrikerListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onDetonate(EntityExplodeEvent event) {
-        if (!tagged(event.getEntity())) return;
-        var tnt = (TNTPrimed) event.getEntity();
-        byte role = tnt.getPersistentDataContainer().get(mode, PersistentDataType.BYTE);
-        if ((role != STAB && role != ORBITAL) || !(tnt.getSource() instanceof Player caster)) return;
-        Location impact = event.getLocation().clone();
-        if (!effects.allowed(caster, impact)) return;
-        if (role == STAB) {
-            new StrikerStrikeTask(plugin, effects, caster, impact, at -> {
-                beamCaster = caster;
-                try {
-                    at.getWorld().createExplosion(at, 4f, false, true, caster);
-                } finally {
-                    beamCaster = null;
-                }
-            }).runTaskTimer(plugin, 1, 1);
-            return;
+    private void blast(Player caster, Location at) {
+        beamCaster = caster;
+        try {
+            at.getWorld().createExplosion(at, 4f, false, true, caster);
+        } finally {
+            beamCaster = null;
         }
+    }
+
+    private void orbitalShot(Player caster, Location impact) {
         var random = ThreadLocalRandom.current();
         double rotation = random.nextDouble(Math.PI * 2);
         // Equal-area annuli keep the middle filled while varying each drop's heading and height.
@@ -165,7 +151,7 @@ public final class StrikerListener implements Listener {
             if (effects.allowed(caster, sky)) {
                 Vector drift = new Vector(random.nextDouble(-0.11, 0.11), -random.nextDouble(0.12, 0.42),
                         random.nextDouble(-0.11, 0.11));
-                spawnCharge(caster, sky, drift, ORBITAL_TNT, 5f);
+                spawnCharge(caster, sky, drift, 5f);
             }
         }
     }
