@@ -1,18 +1,36 @@
 # AltarLegendaryWH
 
-AltarLegendaryWH by **WHersss** brings 21 AltarSMP-inspired legendary weapons to Minecraft Java Edition. Each altar displays its reward and the ingredients it takes to claim it. To earn Echo, for example, hunt Wardens for three Warden Hearts and gather the remaining ingredients shown above its pedestal. Bring everything in your inventory and right-click the altar to claim the weapon.
+![Frost Scythe above its altar in AltarLegendaryWH](https://raw.githubusercontent.com/wh4cat7ersss/AltarLegendaryWH/main/docs/modrinth/preview.jpg)
 
-## Legendary weapons
+**AltarLegendaryWH** brings 21 AltarSMP-inspired legendary weapons to Minecraft Java servers. Every altar shows its reward above the pedestal, along with the ingredients players need to bring. A server owner can make a weapon a one-time prize, let it return after a cooldown or design an entirely new recipe.
 
-| Weapon | What it does |
+## The 21 legendary weapons
+
+Each weapon lists its controls in its in-game description.
+
+| Weapon | Abilities |
 | --- | --- |
-| **Echo** | Throw the blade with a Warden sonic boom. It passes through walls, leaves them intact and hits enemies on the other side. Its shriek blinds nearby enemies and reveals targets up to 16 blocks away. |
-| **Eclipse** | Dash with a trail of yellow stars or unleash a sphere of flame during the day. At night, fire exploding stars or disappear for four seconds. |
-| **Wand of Illusion** | Defeat a mob or player with the wand, then draw and release it to take their form. A Wither can fly and fire skulls. A Warden can send a sonic boom through a wall. Mob disguises last ten minutes by default. |
-| **Striker** | Fire primed TNT from a bow. Aim and press the swap-hand key for Stab Shot, which blasts a column through the terrain. Sneak and press it for Orbital Shot, which rains TNT around the target. |
-| **Nuke Remote** | Mark a location for an orbital strike. The countdown announces the coordinates, warns players inside the blast radius and ends with a crater. |
-
-The other 16 weapons are **Bone Blade**, **Withered Bone Blade**, **Vulcan's Crossbow**, **BloodLust**, **Frost Scythe**, **Pure Blade**, **Nightpiercer**, **Shadow Blade**, **Cutlass**, **Knightfall**, **Earth Gauntlet**, **Pale Gun**, **Windweaver**, **Hyperion**, **Paladin's Battle Axe** and **Crazy Slots**. Each weapon shows its controls in its item description.
+| **Bone Blade** | Dash in the direction you look with Skeleton Leap. Fire Bone Cage to stun a player on impact. |
+| **Vulcan's Crossbow** | Fire a spread of shield-piercing bolts with an incendiary shot at the center. Charge Vulcan's Wrath to turn the next shot into an explosive fireball. |
+| **BloodLust** | Hits can cause bleeding. Kills unlock speed, the ability to track nearby players by their blood, a blood-pool form, strength and a hook that pulls targets toward you. |
+| **Frost Scythe** | Draw and release to throw a scythe that slows enemies. Ice Command summons three ice blocks above you and sends them toward your targets. |
+| **Pure Blade** | Send Shade of Soul through walls to reveal and slow enemies. Cyclone Slash strikes on all sides and cuts through cobwebs. |
+| **Nightpiercer** | Regenerate at night while holding the blade. Use Crimson Bite to drain an enemy's health or take flight as a swarm of bats. |
+| **Shadow Blade** | Aim your teleport with Shadow Leap, then throw three daggers that blind and slow. Backstabs have a chance to pull the target toward you. |
+| **Cutlass** | Hundred Cuts finishes a flurry of slashes with a forward lunge. Pirate's Parry lets you deflect projectiles and parry melee attacks. |
+| **Knightfall** | Crushing mace strikes can briefly cloak you. Kills unlock Wind Burst, a grappling hook, Speed, Density and a hammer throw that pulls enemies toward you. |
+| **Earth Gauntlet** | Meteor Strike empowers your next hit with a stun and knockback. Hit an enemy with Mudslide and you can pull them back while they're marked. |
+| **Withered Bone Blade** | Chain up to three leaps and deal wither damage on contact. Dealing damage fills the wither gauge. Discharge it to fire black slime that slows enemies. |
+| **Pale Gun** | Fire an explosive pale timber round with Resin Burst. Summon Pale Roots to damage enemies and knock them back. |
+| **Windweaver** | Wind Leap propels you in the direction you look. Hold sneak to charge Wind Burst, then release to knock nearby enemies away. |
+| **Hyperion** | Holding the blade protects you from fire. Scorching Blade sends fire from your next swing, and Holy Lance calls down a beam of light where you aim. |
+| **Paladin's Battle Axe** | Earthshatter summons a spectral axe that sends a shockwave across the ground. Stalwart Absorption stores incoming damage and releases it in another shockwave. |
+| **Crazy Slots** | Roll a random legendary weapon from the server's configured pool. You get its abilities for 30 seconds by default before it turns back into Crazy Slots. |
+| **Wand of Illusion** | Defeat a mob or player with the wand, then draw and release to take their form. A Wither can fly and fire skulls. A Warden can send a sonic boom through walls. Mob forms last ten minutes by default. |
+| **Echo** | Throw the blade with a Warden sonic boom to hit enemies through intact walls. Echo Shriek blinds, slows and darkens enemies within 7 blocks and reveals targets out to 16. |
+| **Eclipse** | By day, dash with a trail of yellow stars or unleash a sphere of flame. By night, launch exploding stars or disappear for four seconds. |
+| **Striker** | Shoot primed TNT. Aim and press the swap-hand key for Stab Shot, which blasts a column through the terrain. Sneak and press it for Orbital Shot, which rains TNT around the target. |
+| **Nuke Remote** | Mark a location for an orbital strike. The countdown announces the coordinates, players inside the blast radius get a warning, and the impact carves a crater. |
 
 ## Copper gear and crafting
 
