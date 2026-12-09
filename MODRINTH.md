@@ -2,9 +2,15 @@
 
 ![Frost Scythe above its altar in AltarLegendaryWH](https://raw.githubusercontent.com/wh4cat7ersss/AltarLegendaryWH/main/docs/modrinth/preview.jpg)
 
-**AltarLegendaryWH** brings 21 AltarSMP-inspired legendary weapons to Minecraft Java servers. Every altar shows its reward above the pedestal, along with the ingredients players need to bring. A server owner can make a weapon a one-time prize, let it return after a cooldown or design an entirely new recipe.
+**AltarLegendaryWH** brings AltarSMP-inspired legendary weapons to Minecraft Java servers. Every altar shows its reward above the pedestal, along with the ingredients players need to bring. A server owner can make a weapon a one-time prize, let it return after a cooldown or design an entirely new recipe.
 
-## The 21 legendary weapons
+## In-game menus
+
+| Weapons · `/al show weapons` | Items · `/al show items` |
+| :---: | :---: |
+| ![Weapons menu with the legendary weapon models](https://raw.githubusercontent.com/wh4cat7ersss/AltarLegendaryWH/main/docs/modrinth/weapons-menu.png) | ![Items menu with crafting materials and copper armor](https://raw.githubusercontent.com/wh4cat7ersss/AltarLegendaryWH/main/docs/modrinth/items-menu.png) |
+
+## Legendary Weapons
 
 Each weapon lists its controls in its in-game description.
 
@@ -13,7 +19,7 @@ Each weapon lists its controls in its in-game description.
 | **Bone Blade** | Dash in the direction you look with Skeleton Leap. Fire Bone Cage to stun a player on impact. |
 | **Vulcan's Crossbow** | Fire a spread of shield-piercing bolts with an incendiary shot at the center. Charge Vulcan's Wrath to turn the next shot into an explosive fireball. |
 | **BloodLust** | Hits can cause bleeding. Kills unlock speed, the ability to track nearby players by their blood, a blood-pool form, strength and a hook that pulls targets toward you. |
-| **Frost Scythe** | Draw and release to throw a scythe that slows enemies. Ice Command summons three ice blocks above you and sends them toward your targets. |
+| **Frost Scythe** | Draw and release to throw a scythe that slows enemies. Command of Ice summons three ice blocks above you and sends them toward your targets. |
 | **Pure Blade** | Send Shade of Soul through walls to reveal and slow enemies. Cyclone Slash strikes on all sides and cuts through cobwebs. |
 | **Nightpiercer** | Regenerate at night while holding the blade. Use Crimson Bite to drain an enemy's health or take flight as a swarm of bats. |
 | **Shadow Blade** | Aim your teleport with Shadow Leap, then throw three daggers that blind and slow. Backstabs have a chance to pull the target toward you. |
@@ -32,6 +38,8 @@ Each weapon lists its controls in its in-game description.
 | **Striker** | Shoot primed TNT. Aim and press the swap-hand key for Stab Shot, which blasts a column through the terrain. Sneak and press it for Orbital Shot, which rains TNT around the target. |
 | **Nuke Remote** | Mark a location for an orbital strike. The countdown announces the coordinates, players inside the blast radius get a warning, and the impact carves a crater. |
 
+![Frost Scythe tooltip showing Command of Ice and Scythe Throw, their controls and cooldowns](https://raw.githubusercontent.com/wh4cat7ersss/AltarLegendaryWH/main/docs/modrinth/frost-scythe-tooltip.png)
+
 ## Copper gear and crafting
 
 Wear the Copper Helmet to breathe underwater or the Copper Chestplate to shrug off lightning. The Copper Leggings turn a fall into a shockwave, and the Copper Boots give you extra speed on copper blocks. The Copper Pickaxe has a switchable 3×3 mining mode.
@@ -41,6 +49,8 @@ The Weapon Handle, Illusion Core and Vulcan's Skull have crafting-table recipes 
 ## Set up an altar
 
 Run `/al altar load echo` to place a working Echo altar at your location. The other built-in presets are `eclipse`, `wand_of_illusion`, `striker` and `nuke_remote`.
+
+![Echo altar showing its trident and the ingredients needed to claim it](https://raw.githubusercontent.com/wh4cat7ersss/AltarLegendaryWH/main/docs/modrinth/echo-altar.jpg)
 
 For a custom altar, use its ID in the following commands.
 
@@ -72,5 +82,9 @@ You can also set a cooldown, limit the number of uses or save the altar as a reu
 | `/al cooldown reset <player>` | Reset a player's ability cooldowns. |
 | `/al reload` | Reload the plugin settings. |
 | `/al discord` | Get the community invite. |
+
+Open `/al help` in game to read the guide and jump to Weapons, Items or Altars.
+
+![The in-game tutorial guide with altar commands, ally commands and menu buttons](https://raw.githubusercontent.com/wh4cat7ersss/AltarLegendaryWH/main/docs/modrinth/command-guide.png)
 
 AltarLegendaryWH is in active development. Follow WHersss's updates, share feedback or report a bug on [Discord](https://dsc.gg/whersssdevnotes).
