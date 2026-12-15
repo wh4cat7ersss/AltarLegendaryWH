@@ -23,6 +23,7 @@ public class VampireShardItem {
         ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
+            meta.setItemModel(new NamespacedKey("altar", "vampire_shard"));
             meta.setCustomModelData(1);
             meta.setTooltipStyle(NamespacedKey.minecraft("shard"));
 

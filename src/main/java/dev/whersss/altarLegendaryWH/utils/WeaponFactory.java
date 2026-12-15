@@ -145,8 +145,35 @@ public class WeaponFactory {
         return fallback;
     }
 
+    private static String knightfallLevel(int tier) {
+        return tier >= 3 ? "level-3" : tier >= 1 ? "level-2" : "level-1";
+    }
+
+    /** Upgrade only plugin-tagged items that still use the vanilla model dispatcher. */
+    static NamespacedKey pendingItemModel(ItemStack item) {
+        var plugin = AltarLegendaryWH.getInstance();
+        var data = item.getPersistentDataContainer();
+        String id = data.get(new NamespacedKey(plugin, ALTAR_WEAPON_KEY), PersistentDataType.STRING);
+        if (id == null) return null;
+        var meta = item.getItemMeta();
+        NamespacedKey current = meta.getItemModel();
+        if (current != null && !current.equals(item.getType().getKey())
+                && !(id.equals("frost_scythe") && current.equals(NamespacedKey.minecraft("netherite_sword")))) {
+            return null;
+        }
+        String path = "weapons." + id;
+        if (id.equals("knightfall")) {
+            int tier = data.getOrDefault(plugin.getKnightfallTierKey(), PersistentDataType.INTEGER, 0);
+            path += ".levels." + knightfallLevel(tier);
+        }
+        String configured = plugin.getModelsConfig().getString(path + ".item-model", "").trim();
+        if (configured.isEmpty()) return null;
+        NamespacedKey key = NamespacedKey.fromString(configured);
+        return key != null && !key.equals(current) ? key : null;
+    }
+
     public static void applyModelSettings(ItemMeta meta, String weaponKey, int defaultCmd, String defaultTooltip) {
-        applyModelSettings(meta, weaponKey, defaultCmd, "", defaultTooltip);
+        applyModelSettings(meta, weaponKey, defaultCmd, "altar:" + weaponKey, defaultTooltip);
     }
 
     public static void applyModelSettings(ItemMeta meta, String weaponKey, int defaultCmd, String defaultItemModel, String defaultTooltip) {
@@ -184,7 +211,7 @@ public class WeaponFactory {
     public static void applyKnightfallModelSettings(ItemMeta meta, int tier, int cmd, String defaultTooltip) {
         if (meta == null) return;
         AltarLegendaryWH plugin = AltarLegendaryWH.getInstance();
-        String levelKey = (tier >= 3) ? "level-3" : ((tier >= 1) ? "level-2" : "level-1");
+        String levelKey = knightfallLevel(tier);
         int defaultCmdForTier = (tier >= 3) ? 3003 : ((tier >= 1) ? 3002 : 3001);
         int finalCmd = defaultCmdForTier;
         String itemModel = "";
@@ -447,7 +474,7 @@ public class WeaponFactory {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.displayName(gradientTitle("#00AAAA", "#55FFFF", "#00AAAA", tr("Морозная Коса", "ꜰʀᴏsᴛ sᴄʏᴛʜᴇ")));
-            applyModelSettings(meta, "frost_scythe", 4, "minecraft:netherite_sword", "minecraft:frost");
+            applyModelSettings(meta, "frost_scythe", 4, "minecraft:frost");
             meta.addEnchant(Enchantment.SHARPNESS, 5, true);
             meta.addEnchant(Enchantment.SWEEPING_EDGE, 3, true);
             meta.addEnchant(Enchantment.LOOTING, 3, true);

@@ -114,7 +114,15 @@ public class AltarListener implements Listener {
 
     @EventHandler
     public void onJoin(org.bukkit.event.player.PlayerJoinEvent event) {
-        plugin.discoverRecipes(event.getPlayer());
+        Player player = event.getPlayer();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) plugin.discoverRecipes(player);
+        });
+    }
+
+    @EventHandler
+    public void onResourcesReloaded(io.papermc.paper.event.server.ServerResourcesReloadedEvent event) {
+        Bukkit.getScheduler().runTask(plugin, plugin::registerRecipes);
     }
 
     private void processCraft(Player player, Altar altar) {

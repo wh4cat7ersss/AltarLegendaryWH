@@ -97,10 +97,14 @@ public final class EclipseManager {
             }
         } else if (cooldowns.use(player, "eclipse.stars.cooldown", 40)) {
             player.getWorld().playSound(position, Sound.ENTITY_BLAZE_SHOOT, 1, 1.6f);
-            for (int i = 0; i < 6; i++) {
+            var config = plugin.getWeaponsConfig();
+            int count = Math.clamp(config.getInt("eclipse.stars.count", 6), 1, 32);
+            double radius = Math.clamp(config.getDouble("eclipse.stars.radius", 2.5), 0.1, 32);
+            double damage = Math.max(0, config.getDouble("eclipse.stars.damage", 2.0));
+            for (int i = 0; i < count; i++) {
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (player.getWorld() == position.getWorld() && effects.allowed(player, player.getLocation())) {
-                        new EclipseStarTask(plugin, effects, player).runTaskTimer(plugin, 0, 1);
+                        new EclipseStarTask(plugin, effects, player, radius, damage).runTaskTimer(plugin, 0, 1);
                     }
                 }, i * 3L);
             }

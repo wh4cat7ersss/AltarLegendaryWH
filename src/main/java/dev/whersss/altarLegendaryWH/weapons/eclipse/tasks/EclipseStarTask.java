@@ -21,12 +21,16 @@ public final class EclipseStarTask extends BukkitRunnable {
     private final Location position;
     private final TextDisplay star;
     private final Vector direction;
+    private final double radius;
+    private final double damage;
     private int ticks;
 
-    public EclipseStarTask(AltarLegendaryWH plugin, AbilityEffects effects, Player caster) {
+    public EclipseStarTask(AltarLegendaryWH plugin, AbilityEffects effects, Player caster, double radius, double damage) {
         this.plugin = plugin;
         this.effects = effects;
         this.caster = caster;
+        this.radius = radius;
+        this.damage = damage;
         position = caster.getEyeLocation();
         direction = position.getDirection();
         star = display(plugin, position);
@@ -86,7 +90,7 @@ public final class EclipseStarTask extends BukkitRunnable {
                 star.teleport(position);
                 return;
             }
-            effects.burst(caster, hit.getHitPosition().toLocation(position.getWorld()), 2.5, 5);
+            effects.burst(caster, hit.getHitPosition().toLocation(position.getWorld()), radius, damage);
         }
         remove(plugin, star);
         cancel();

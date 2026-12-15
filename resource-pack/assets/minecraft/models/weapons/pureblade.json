@@ -3,6 +3,7 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [32, 32],
 	"textures": {
+		"particle": "item/altar/pureblade",
 		"1": "item/altar/pureanim1",
 		"2": "item/altar/pureanim2",
 		"3": "item/altar/pureblade"

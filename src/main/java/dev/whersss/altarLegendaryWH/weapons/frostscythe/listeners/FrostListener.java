@@ -58,12 +58,12 @@ public class FrostListener implements Listener {
             ItemMeta meta = item.getItemMeta();
             if (meta == null) return;
             AltarLegendaryWH plugin = AltarLegendaryWH.getInstance();
-            String keyStr = "minecraft:netherite_sword";
+            String keyStr = "altar:frost_scythe";
             int cmd = 4;
             if (plugin != null && plugin.getModelsConfig() != null) {
                 String configured = plugin.getModelsConfig().getString("weapons.frost_scythe.item-model");
-                if (configured != null && !configured.isBlank()) {
-                    keyStr = configured.trim();
+                if (configured != null) {
+                    keyStr = configured.isBlank() ? "minecraft:netherite_sword" : configured.trim();
                 }
                 cmd = plugin.getModelsConfig().getInt("weapons.frost_scythe.custom-model-data", 4);
             }

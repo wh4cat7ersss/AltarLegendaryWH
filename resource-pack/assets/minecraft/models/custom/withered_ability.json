@@ -3,6 +3,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
+		"particle": "item/ability/withered_ability",
 		"1": "item/ability/withered_ability"
 	},
 	"elements": [

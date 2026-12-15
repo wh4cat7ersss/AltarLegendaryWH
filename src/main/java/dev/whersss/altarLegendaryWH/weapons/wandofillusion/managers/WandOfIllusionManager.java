@@ -22,8 +22,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 
 import java.util.HashMap;
 import java.util.List;
@@ -250,11 +248,6 @@ public final class WandOfIllusionManager {
                 } catch (ReflectiveOperationException | RuntimeException e) {
                     failed(player, e);
                     continue;
-                }
-                // Keep the avatar visible in third person. The brief effect also expires if the server stops.
-                var invisibility = player.getPotionEffect(PotionEffectType.INVISIBILITY);
-                if (invisibility == null || invisibility.getDuration() <= 4 && !invisibility.isInfinite()) {
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 8, 0, false, false, false));
                 }
             }
         }

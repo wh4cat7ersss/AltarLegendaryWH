@@ -3,6 +3,7 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [128, 128],
 	"textures": {
+		"particle": "item/ability/black_cubes",
 		"1": "item/ability/black_cubes"
 	},
 	"elements": [

@@ -52,6 +52,7 @@ final class IllusionForm {
             image = new IllusionProjection(hitbox, type, skin);
             label = type == EntityType.PLAYER ? owner.getWorld().spawn(lastPosition, TextDisplay.class, tag -> {
                 tag.setPersistent(false);
+                owner.hideEntity(AltarLegendaryWH.getInstance(), tag);
                 tag.text(name);
                 tag.setBillboard(Display.Billboard.CENTER);
                 tag.setBackgroundColor(Color.fromARGB(64, 0, 0, 0));
@@ -95,13 +96,14 @@ final class IllusionForm {
                 viewer -> viewer.isChunkSent(lastPosition.getChunk().getChunkKey())) : label.getTrackedBy();
         for (var it = viewers.iterator(); it.hasNext();) {
             var viewer = it.next();
-            if (!tracked.contains(viewer)) {
+            if (!viewer.isOnline() || !tracked.contains(viewer)) {
                 if (viewer.isOnline()) image.hide(viewer);
                 it.remove();
             }
         }
         Set<Player> added = new HashSet<>();
         for (var viewer : tracked) {
+            if (owner.getUniqueId().equals(viewer.getUniqueId())) continue;
             if (viewers.add(viewer)) {
                 image.show(viewer, lastPosition);
                 added.add(viewer);

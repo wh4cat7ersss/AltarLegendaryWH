@@ -9,11 +9,13 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
@@ -110,66 +112,59 @@ public class CopperArmorListener implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHit(EntityDamageByEntityEvent event) {
+        if (isLightningStriking || event.getFinalDamage() <= 0 || CombatUtils.isSyntheticDamage()) return;
+        if (!(event.getEntity() instanceof LivingEntity target)) return;
+        // The attack strength has already been reset by the time the damage event fires.
+        if (event.getDamager() instanceof Player attacker && event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
+                && isCopperArmor(attacker.getInventory().getChestplate(), "chestplate")) {
+            countHit(attacker, target);
+        }
+        if (target instanceof Player victim && isCopperArmor(victim.getInventory().getChestplate(), "chestplate")
+                && (event.getDamager() instanceof LivingEntity || event.getDamager() instanceof Projectile)) {
+            countHit(victim, event.getDamager() instanceof LivingEntity attacker ? attacker : null);
+        }
+    }
+
     @EventHandler
-    public void onHit(EntityDamageByEntityEvent e) {
-        if (isLightningStriking) return;
+    public void onQuit(PlayerQuitEvent event) {
+        chestplateHits.remove(event.getPlayer().getUniqueId());
+    }
 
-        Player chestplateUser = null;
-        LivingEntity guaranteedTarget = null;
+    private void countHit(Player chestplateUser, LivingEntity guaranteedTarget) {
+        int hits = chestplateHits.merge(chestplateUser.getUniqueId(), 1, Integer::sum);
+        if (hits < CopperArmorFactory.hitsForLightning()) return;
+        chestplateHits.remove(chestplateUser.getUniqueId());
 
-        if (e.getDamager() instanceof Player attacker && isCopperArmor(attacker.getInventory().getChestplate(), "chestplate")) {
-            if (attacker.getCooledAttackStrength(0) >= 1.0f) {
-                chestplateUser = attacker;
-                if (e.getEntity() instanceof LivingEntity target) {
-                    guaranteedTarget = target;
-                }
+        double radius = plugin.getItemsConfig().getDouble("copper-armor.chestplate.ring-radius", 10.0);
+        int count = plugin.getItemsConfig().getInt("copper-armor.chestplate.lightning-count", 18);
+        double lightningDmg = plugin.getItemsConfig().getDouble("copper-armor.chestplate.lightning-damage", 6.0);
+        Location center = chestplateUser.getLocation();
+
+        isLightningStriking = true;
+        try {
+            if (guaranteedTarget != null && guaranteedTarget.isValid()) {
+                spawnCustomLightning(guaranteedTarget.getLocation().clone().add(0, 0.2, 0), lightningDmg, chestplateUser, guaranteedTarget);
             }
-        }
-        else if (e.getEntity() instanceof Player victim && isCopperArmor(victim.getInventory().getChestplate(), "chestplate")) {
-            chestplateUser = victim;
-            if (e.getDamager() instanceof LivingEntity attacker) {
-                guaranteedTarget = attacker;
+
+            for (int i = 0; i < count; i++) {
+                double angle = 2 * Math.PI * i / count;
+                double dx = radius * Math.cos(angle);
+                double dz = radius * Math.sin(angle);
+                Location strikeLoc = center.clone().add(dx, 0, dz);
+                spawnCustomLightning(strikeLoc, lightningDmg, chestplateUser, null);
             }
-        }
 
-        if (chestplateUser != null) {
-            int hits = chestplateHits.getOrDefault(chestplateUser.getUniqueId(), 0) + 1;
-            int targetHits = plugin.getItemsConfig().getInt("copper-armor.chestplate.hits-for-lightning", 7);
-
-            if (hits >= targetHits) {
-                hits = 0;
-
-                double radius = plugin.getItemsConfig().getDouble("copper-armor.chestplate.ring-radius", 10.0);
-                int count = plugin.getItemsConfig().getInt("copper-armor.chestplate.lightning-count", 18);
-                double lightningDmg = plugin.getItemsConfig().getDouble("copper-armor.chestplate.lightning-damage", 6.0);
-                Location center = chestplateUser.getLocation();
-
-                isLightningStriking = true;
-                try {
-                    if (guaranteedTarget != null && guaranteedTarget.isValid()) {
-                        spawnCustomLightning(guaranteedTarget.getLocation().clone().add(0, 0.2, 0), lightningDmg, chestplateUser, guaranteedTarget);
-                    }
-
-                    for (int i = 0; i < count; i++) {
-                        double angle = 2 * Math.PI * i / count;
-                        double dx = radius * Math.cos(angle);
-                        double dz = radius * Math.sin(angle);
-                        Location strikeLoc = center.clone().add(dx, 0, dz);
-                        spawnCustomLightning(strikeLoc, lightningDmg, chestplateUser, null);
-                    }
-
-                    int innerLightnings = count / 3;
-                    for (int i = 0; i < innerLightnings; i++) {
-                        double randomRadius = random.nextDouble() * radius;
-                        double randomAngle = random.nextDouble() * 2 * Math.PI;
-                        Location strikeLoc = center.clone().add(randomRadius * Math.cos(randomAngle), 0, randomRadius * Math.sin(randomAngle));
-                        spawnCustomLightning(strikeLoc, lightningDmg, chestplateUser, null);
-                    }
-                } finally {
-                    isLightningStriking = false;
-                }
+            int innerLightnings = count / 3;
+            for (int i = 0; i < innerLightnings; i++) {
+                double randomRadius = random.nextDouble() * radius;
+                double randomAngle = random.nextDouble() * 2 * Math.PI;
+                Location strikeLoc = center.clone().add(randomRadius * Math.cos(randomAngle), 0, randomRadius * Math.sin(randomAngle));
+                spawnCustomLightning(strikeLoc, lightningDmg, chestplateUser, null);
             }
-            chestplateHits.put(chestplateUser.getUniqueId(), hits);
+        } finally {
+            isLightningStriking = false;
         }
     }
 

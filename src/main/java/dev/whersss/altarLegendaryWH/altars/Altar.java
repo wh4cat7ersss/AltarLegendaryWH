@@ -1,6 +1,7 @@
 package dev.whersss.altarLegendaryWH.altars;
 
 import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
+import dev.whersss.altarLegendaryWH.utils.ItemUtils;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -148,6 +149,7 @@ public class Altar {
                 display.setBillboard(billboard());
                 display.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
                 display.setShadowed(true);
+                display.setLineWidth(400);
                 applyScale(display, "recipe");
             });
             recipeEntityId = recipeDisplay.getUniqueId();
@@ -277,7 +279,9 @@ public class Altar {
         if (resultItem == null || (isCrafted && maxUses != -1 && currentUses <= 0)) return false;
         if (!cooling && (itemEntityId == null || Bukkit.getEntity(itemEntityId) == null
                 || titleEntityId == null || Bukkit.getEntity(titleEntityId) == null)) return true;
-        return (cooling || !recipe.isEmpty()) && (recipeEntityId == null || Bukkit.getEntity(recipeEntityId) == null);
+        if (!cooling && recipe.isEmpty()) return false;
+        return recipeEntityId == null || !(Bukkit.getEntity(recipeEntityId) instanceof TextDisplay display)
+                || !display.isValid() || Component.empty().equals(display.text());
     }
 
     public boolean hasTrackedVisuals() {
@@ -288,13 +292,26 @@ public class Altar {
     public Location getLocation() { return location; }
     public void setLocation(Location location) { this.location = location; }
     public ItemStack getResultItem() { return resultItem; }
-    public void setResultItem(ItemStack resultItem) { this.resultItem = resultItem; this.isCrafted = false; }
+    public void setResultItem(ItemStack resultItem) {
+        this.resultItem = resultItem;
+        ItemUtils.upgradeItemModel(resultItem);
+        this.isCrafted = false;
+    }
     public List<ItemStack> getRecipe() { return recipe; }
-    public void setRecipe(List<ItemStack> recipe) { this.recipe = new ArrayList<>();
-        if (recipe != null) for (Object entry : recipe) {
-            if (entry instanceof ItemStack stack && !stack.getType().isAir() && stack.getAmount() > 0) this.recipe.add(stack.clone());
-        } }
-    public void addRecipeItem(ItemStack item) { this.recipe.add(item); }
+    public void setRecipe(List<ItemStack> recipe) {
+        this.recipe = new ArrayList<>();
+        if (recipe == null) return;
+        for (Object entry : recipe) {
+            if (entry instanceof ItemStack stack && !stack.getType().isAir() && stack.getAmount() > 0) {
+                addRecipeItem(stack.clone());
+            }
+        }
+    }
+
+    public void addRecipeItem(ItemStack item) {
+        ItemUtils.upgradeItemModel(item);
+        recipe.add(item);
+    }
     public boolean isCrafted() { return isCrafted; }
     public void setCrafted(boolean crafted) { this.isCrafted = crafted; }
 

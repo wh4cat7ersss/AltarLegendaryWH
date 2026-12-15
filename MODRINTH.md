@@ -32,7 +32,7 @@ Each weapon lists its controls in its in-game description.
 | **Hyperion** | Holding the blade protects you from fire. Scorching Blade sends fire from your next swing, and Holy Lance calls down a beam of light where you aim. |
 | **Paladin's Battle Axe** | Earthshatter summons a spectral axe that sends a shockwave across the ground. Stalwart Absorption stores incoming damage and releases it in another shockwave. |
 | **Crazy Slots** | Roll a random legendary weapon from the server's configured pool. You get its abilities for 30 seconds by default before it turns back into Crazy Slots. |
-| **Wand of Illusion** | Defeat a mob or player with the wand, then draw and release to take their form. A Wither can fly and fire skulls. A Warden can send a sonic boom through walls. Mob forms last ten minutes by default. |
+| **Wand of Illusion** | Defeat a mob or player with the wand, then draw and release to take their form. A Wither can fly and fire skulls. A Warden can send a sonic boom through walls. Other players see your disguise. Mob forms last ten minutes by default. |
 | **Echo** | Throw the blade with a Warden sonic boom to hit enemies through intact walls. Echo Shriek blinds, slows and darkens enemies within 7 blocks and reveals targets out to 16. |
 | **Eclipse** | By day, dash with a trail of yellow stars or unleash a sphere of flame. By night, launch exploding stars or disappear for four seconds. |
 | **Striker** | Shoot primed TNT. Aim and press the swap-hand key for Stab Shot, which blasts a column through the terrain. Sneak and press it for Orbital Shot, which rains TNT around the target. |
@@ -42,7 +42,7 @@ Each weapon lists its controls in its in-game description.
 
 ## Copper gear and crafting
 
-Wear the Copper Helmet to breathe underwater or the Copper Chestplate to shrug off lightning. The Copper Leggings turn a fall into a shockwave, and the Copper Boots give you extra speed on copper blocks. The Copper Pickaxe has a switchable 3×3 mining mode.
+Wear the Copper Helmet to breathe underwater or the Copper Chestplate to shrug off lightning and summon a lightning ring every seven hits by default. The Copper Leggings turn a fall into a shockwave, and the Copper Boots give you extra speed on copper blocks. The Copper Pickaxe has a switchable 3×3 mining mode.
 
 The Weapon Handle, Illusion Core and Vulcan's Skull have crafting-table recipes that unlock in the recipe book when players join. Other custom materials include the Warden Heart, Vampire Shard, Pale Shard and Hyperion Shard.
 

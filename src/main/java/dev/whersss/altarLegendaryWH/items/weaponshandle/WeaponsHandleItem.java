@@ -23,6 +23,7 @@ public class WeaponsHandleItem {
         ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
+            meta.setItemModel(new NamespacedKey("altar", "weapons_handle"));
             meta.setCustomModelData(9);
             meta.setTooltipStyle(NamespacedKey.minecraft("shard"));
 

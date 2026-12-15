@@ -23,6 +23,7 @@ public class IllusionCoreItem {
         ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
+            meta.setItemModel(new NamespacedKey("altar", "illusion_core"));
             meta.setCustomModelData(7);
             meta.setTooltipStyle(NamespacedKey.minecraft("purple"));
 

@@ -1,6 +1,7 @@
 package dev.whersss.altarLegendaryWH.listeners;
 
 import dev.whersss.altarLegendaryWH.AltarLegendaryWH;
+import dev.whersss.altarLegendaryWH.utils.ItemUtils;
 import dev.whersss.altarLegendaryWH.utils.WeaponFactory;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import org.bukkit.Material;
@@ -40,7 +41,10 @@ public final class WeaponUpgradeListener implements Listener {
     private void upgrade(Player player, int slot) {
         if (slot < 0 || slot >= player.getInventory().getSize()) return;
         var item = player.getInventory().getItem(slot);
-        if (!oldWeapon(item)) return;
+        if (!oldWeapon(item)) {
+            if (ItemUtils.upgradeItemModel(item)) player.getInventory().setItem(slot, item);
+            return;
+        }
         String id = item.getPersistentDataContainer().get(weapon, PersistentDataType.STRING);
         var reference = switch (id) {
             case "echo" -> WeaponFactory.getEcho();
@@ -59,6 +63,7 @@ public final class WeaponUpgradeListener implements Listener {
             }
             meta.lore(template.lore());
             meta.setTooltipStyle(template.getTooltipStyle());
+            if (template.hasItemModel()) meta.setItemModel(template.getItemModel());
             if (id.equals("wand_of_illusion")) meta.setAttributeModifiers(template.getAttributeModifiers());
             meta.getPersistentDataContainer().set(revision, PersistentDataType.INTEGER, WeaponFactory.CURRENT_LORE_REVISION);
         });
@@ -76,7 +81,8 @@ public final class WeaponUpgradeListener implements Listener {
 
     @EventHandler
     public void onSlot(PlayerInventorySlotChangeEvent event) {
-        if (!oldWeapon(event.getNewItemStack())) return;
+        var item = event.getNewItemStack();
+        if (!oldWeapon(item) && ItemUtils.pendingItemModel(item) == null) return;
         plugin.getServer().getScheduler().runTask(plugin, () -> upgrade(event.getPlayer(), event.getSlot()));
     }
 }

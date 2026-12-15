@@ -257,7 +257,12 @@ echo:
 eclipse:
   inferno: {cooldown: 40}
   leap: {cooldown: 30}
-  stars: {cooldown: 40}
+  stars:
+    cooldown: 40
+    count: 6
+    # Damage per star in health points, before absorption. One heart = 2 points.
+    damage: 2.0
+    radius: 2.5
   shadows: {cooldown: 30}
 striker:
   stab: {cooldown: 60}

@@ -23,6 +23,7 @@ public class HyperionShardItem {
         ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
+            meta.setItemModel(new NamespacedKey("altar", "hyperion_shard"));
             meta.setCustomModelData(3);
             meta.setTooltipStyle(NamespacedKey.minecraft("gold"));
 

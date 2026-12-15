@@ -60,6 +60,10 @@ public class CopperArmorFactory {
         return item;
     }
 
+    public static int hitsForLightning() {
+        return Math.max(1, AltarLegendaryWH.getInstance().getItemsConfig().getInt("copper-armor.chestplate.hits-for-lightning", 7));
+    }
+
     public static ItemStack getChestplate() {
         ItemStack item = new ItemStack(Material.valueOf("COPPER_CHESTPLATE"));
         ItemMeta meta = item.getItemMeta();
@@ -72,8 +76,8 @@ public class CopperArmorFactory {
 
         List<Component> lore = new ArrayList<>();
         lore.add(c(""));
-        lore.add(c(YELLOW + tr("Кольцо Молний: &f При атаке игроков, кольцо", "Ring of Lightning: &f When attacking players, a ring")));
-        lore.add(c(tr("&f из молний будет появляться каждые 7 ударов", "&fof lightning appears every 7 hits")));
+        lore.add(c(YELLOW + tr("Кольцо Молний", "Ring of Lightning")));
+        lore.add(c(tr("&fУдаров до кольца молний: ", "&fHits to summon a lightning ring: ") + hitsForLightning()));
         lore.add(c(""));
         lore.add(c(ORANGE + tr("Иммунитет к Молниям", "Lightning Immunity")));
         lore.add(c(CYAN + tr("Бесконечное Сопротивление", "Infinite Resistance")));

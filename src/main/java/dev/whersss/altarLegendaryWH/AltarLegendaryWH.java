@@ -40,6 +40,7 @@ import dev.whersss.altarLegendaryWH.weapons.windweaver.listeners.WindWeaverListe
 import dev.whersss.altarLegendaryWH.weapons.hyperion.listeners.HyperionListener;
 import dev.whersss.altarLegendaryWH.weapons.hyperion.managers.HyperionCooldownManager;
 
+import dev.whersss.altarLegendaryWH.utils.ItemUtils;
 import dev.whersss.altarLegendaryWH.utils.WeaponFactory;
 import dev.whersss.altarLegendaryWH.weapons.witherblade.managers.WitherManager;
 import dev.whersss.altarLegendaryWH.weapons.witherblade.listeners.WitherBladeListener;
@@ -72,6 +73,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
@@ -83,6 +85,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Locale;
 
@@ -369,11 +376,12 @@ public class AltarLegendaryWH extends JavaPlugin {
                 new char[]{'D', 'M', 'S'},
                 new Material[]{Material.ANCIENT_DEBRIS, Material.MAGMA_BLOCK, Material.WITHER_SKELETON_SKULL}
         );
+        Bukkit.updateRecipes();
         Bukkit.getOnlinePlayers().forEach(this::discoverRecipes);
     }
 
     private void registerConfiguredRecipe(NamespacedKey key, ItemStack result, String path, String[] defaultShape, char[] ingredientKeys, Material[] defaultMaterials) {
-        Bukkit.removeRecipe(key);
+        Bukkit.removeRecipe(key, false);
         if (!getItemsConfig().getBoolean(path + ".enabled", true)) {
             return;
         }
@@ -381,16 +389,22 @@ public class AltarLegendaryWH extends JavaPlugin {
         try {
             ShapedRecipe recipe = new ShapedRecipe(key, result);
             List<String> shapeList = getItemsConfig().getStringList(path + ".shape");
-            String[] shape = shapeList.size() == 3 ? shapeList.toArray(new String[0]) : defaultShape;
+            String[] shape = shapeList.isEmpty() ? defaultShape : shapeList.toArray(String[]::new);
             recipe.shape(shape);
 
-            for (int i = 0; i < ingredientKeys.length; i++) {
-                char symbol = ingredientKeys[i];
-                Material material = resolveMaterial(getItemsConfig().getString(path + ".ingredients." + symbol), defaultMaterials[i]);
-                if (String.join("", shape).indexOf(symbol) >= 0) recipe.setIngredient(symbol, material);
+            String keys = new String(ingredientKeys);
+            for (char symbol : recipe.getIngredientMap().keySet()) {
+                if (symbol == ' ') continue;
+                int index = keys.indexOf(symbol);
+                Material fallback = index < 0 ? null : defaultMaterials[index];
+                Material material = resolveMaterial(getItemsConfig().getString(path + ".ingredients." + symbol), fallback);
+                if (material == null || !material.isItem() || material.isAir()) {
+                    throw new IllegalArgumentException("Invalid ingredient " + symbol);
+                }
+                recipe.setIngredient(symbol, material);
             }
 
-            if (Bukkit.addRecipe(recipe)) recipeKeys.add(key);
+            if (Bukkit.addRecipe(recipe, false)) recipeKeys.add(key);
         } catch (IllegalArgumentException | IllegalStateException ex) {
             getLogger().warning("Invalid recipe " + path + ": " + ex.getMessage());
         }
@@ -408,23 +422,56 @@ public class AltarLegendaryWH extends JavaPlugin {
         if (weaponsFile == null) {
             weaponsFile = new File(getDataFolder(), "weapons.yml");
         }
-        weaponsConfig = YamlConfiguration.loadConfiguration(weaponsFile);
-        if (!weaponsConfig.contains("nuke-remote.blocks-per-tick") || !weaponsConfig.contains("nuke-remote.millis-per-tick")
-                || !weaponsConfig.contains("wand-of-illusion.transform.mob-duration-seconds")) {
-            if (!weaponsConfig.contains("wand-of-illusion.transform.mob-duration-seconds")) {
-                weaponsConfig.set("wand-of-illusion.transform.mob-duration-seconds", 600);
-                if (weaponsConfig.getInt("wand-of-illusion.power.cooldown", 15) == 15) {
-                    weaponsConfig.set("wand-of-illusion.power.cooldown", 1);
-                }
-            }
-            if (!weaponsConfig.contains("nuke-remote.blocks-per-tick")) weaponsConfig.set("nuke-remote.blocks-per-tick", 32768);
-            if (!weaponsConfig.contains("nuke-remote.millis-per-tick")) weaponsConfig.set("nuke-remote.millis-per-tick", 12);
-            try {
-                weaponsConfig.save(weaponsFile);
-            } catch (java.io.IOException ex) {
-                getLogger().warning("Could not save weapon settings: " + ex.getMessage());
+        weaponsConfig = loadSettings(weaponsFile, weaponsConfig);
+    }
+
+    private FileConfiguration loadSettings(File file, FileConfiguration previous) {
+        var settings = new YamlConfiguration();
+        var defaults = new YamlConfiguration();
+        try (var reader = new InputStreamReader(getResource(file.getName()), StandardCharsets.UTF_8)) {
+            defaults.load(reader);
+            settings.load(file);
+        } catch (IOException | InvalidConfigurationException ex) {
+            getLogger().warning("Could not load " + file.getName() + ". Keeping previous settings. " + ex.getMessage());
+            return previous != null ? previous : defaults;
+        }
+
+        for (String path : defaults.getKeys(true)) {
+            if (defaults.isConfigurationSection(path) && settings.contains(path) && !settings.isConfigurationSection(path)) {
+                getLogger().warning("Expected a section at " + path + " in " + file.getName() + ". Skipping migration.");
+                return settings;
             }
         }
+        boolean changed = false;
+        if (file.equals(modelsFile)) {
+            changed = migrateModels(settings, defaults);
+        } else if (file.equals(weaponsFile) && !settings.contains("wand-of-illusion.transform.mob-duration-seconds")
+                && settings.getInt("wand-of-illusion.power.cooldown") == 15) {
+            // Preserve the previous upgrade path for the original 1.5.0 cooldown.
+            settings.set("wand-of-illusion.power.cooldown", 1);
+            changed = true;
+        }
+        // Copy individual missing keys. Keep custom values, additional sections and lists intact.
+        for (String path : defaults.getKeys(true)) {
+            if (defaults.isConfigurationSection(path) || settings.contains(path)) continue;
+            settings.set(path, defaults.get(path));
+            settings.setComments(path, defaults.getComments(path));
+            changed = true;
+        }
+        if (changed) {
+            try {
+                var temporary = Files.createTempFile(file.getParentFile().toPath(), file.getName(), ".tmp");
+                try {
+                    settings.save(temporary.toFile());
+                    Files.move(temporary, file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } finally {
+                    Files.deleteIfExists(temporary);
+                }
+            } catch (IOException ex) {
+                getLogger().warning("Could not save updated " + file.getName() + ": " + ex.getMessage());
+            }
+        }
+        return settings;
     }
 
     public FileConfiguration getWeaponsConfig() {
@@ -439,14 +486,15 @@ public class AltarLegendaryWH extends JavaPlugin {
         if (!itemsFile.exists()) {
             saveResource("items.yml", false);
         }
-        itemsConfig = YamlConfiguration.loadConfiguration(itemsFile);
+        reloadItemsConfig();
     }
 
     public void reloadItemsConfig() {
         if (itemsFile == null) {
             itemsFile = new File(getDataFolder(), "items.yml");
         }
-        itemsConfig = YamlConfiguration.loadConfiguration(itemsFile);
+        itemsConfig = loadSettings(itemsFile, itemsConfig);
+        ItemUtils.loadCraftingModels();
     }
 
     public FileConfiguration getItemsConfig() {
@@ -639,23 +687,41 @@ public class AltarLegendaryWH extends JavaPlugin {
         if (modelsFile == null) {
             modelsFile = new File(getDataFolder(), "models.yml");
         }
-        modelsConfig = YamlConfiguration.loadConfiguration(modelsFile);
-        if (modelsConfig.getInt("tooltip-revision") < 2) {
-            migrateTooltip("wand_of_illusion", "pure", "gold");
-            migrateTooltip("echo", "earth", "ancient");
-            migrateTooltip("eclipse", "gold", "eclipse");
-            modelsConfig.set("tooltip-revision", 2);
-            try {
-                modelsConfig.save(modelsFile);
-            } catch (java.io.IOException ex) {
-                getLogger().warning("Could not save tooltip revision: " + ex.getMessage());
-            }
-        }
+        modelsConfig = loadSettings(modelsFile, modelsConfig);
     }
 
-    private void migrateTooltip(String id, String previous, String updated) {
+    private boolean migrateModels(FileConfiguration settings, FileConfiguration defaults) {
+        boolean changed = false;
+        if (settings.getInt("tooltip-revision") < 2) {
+            migrateTooltip(settings, "wand_of_illusion", "pure", "gold");
+            migrateTooltip(settings, "echo", "earth", "ancient");
+            migrateTooltip(settings, "eclipse", "gold", "eclipse");
+            settings.set("tooltip-revision", 2);
+            changed = true;
+        }
+        if (settings.getInt("model-revision") >= 1) return changed;
+        for (String path : defaults.getKeys(true)) {
+            if (!path.endsWith(".item-model")) continue;
+            String section = path.substring(0, path.lastIndexOf('.'));
+            String cmd = section + ".custom-model-data";
+            String material = section.startsWith("weapons.knightfall.") ? "weapons.knightfall.material" : section + ".material";
+            String model = settings.getString(path, "");
+            boolean oldScythe = section.equals("weapons.frost_scythe") && model.equals("minecraft:netherite_sword");
+            if (!model.isBlank() && !oldScythe) continue;
+            if (settings.getInt(cmd, defaults.getInt(cmd)) == defaults.getInt(cmd)
+                    && defaults.getString(material).equalsIgnoreCase(settings.getString(material, defaults.getString(material)))) {
+                settings.set(path, defaults.get(path));
+            } else if (!settings.contains(path)) {
+                settings.set(path, "");
+            }
+        }
+        settings.set("model-revision", 1);
+        return true;
+    }
+
+    private void migrateTooltip(FileConfiguration settings, String id, String previous, String updated) {
         String path = "weapons." + id + ".tooltip-style";
-        if (("minecraft:" + previous).equals(modelsConfig.getString(path))) modelsConfig.set(path, "minecraft:" + updated);
+        if (("minecraft:" + previous).equals(settings.getString(path))) settings.set(path, "minecraft:" + updated);
     }
 
     public FileConfiguration getModelsConfig() {

@@ -22,6 +22,7 @@ public class WardenHeartItem {
         ItemStack item = new ItemStack(Material.FEATHER);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
+            meta.setItemModel(new NamespacedKey("altar", "warden_heart"));
             meta.setCustomModelData(1);
             meta.setTooltipStyle(NamespacedKey.minecraft("ancient"));
 

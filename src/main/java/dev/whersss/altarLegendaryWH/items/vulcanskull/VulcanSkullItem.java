@@ -8,11 +8,9 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public class VulcanSkullItem {
 
@@ -24,6 +22,7 @@ public class VulcanSkullItem {
         ItemStack item = new ItemStack(Material.CLAY_BALL);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
+            meta.setItemModel(new NamespacedKey("altar", "vulcan_skull"));
             meta.setCustomModelData(3);
             meta.setTooltipStyle(NamespacedKey.minecraft("vulcan"));
 
@@ -45,8 +44,6 @@ public class VulcanSkullItem {
             lore.add(mm.deserialize("<!italic><dark_gray><i>" + tr("(( Материал для крафта ))", "(( Crafting material ))") + "</i></dark_gray>"));
 
             meta.lore(lore.stream().map(TextUtils::shadow).toList());
-            NamespacedKey uuidKey = new NamespacedKey(AltarLegendaryWH.getInstance(), "unique_uuid");
-            meta.getPersistentDataContainer().set(uuidKey, PersistentDataType.STRING, UUID.randomUUID().toString());
             item.setItemMeta(meta);
         }
         return item;

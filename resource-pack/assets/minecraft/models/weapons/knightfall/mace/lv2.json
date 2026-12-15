@@ -3,6 +3,7 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [64, 64],
 	"textures": {
+		"particle": "item/altar/lvl2",
 		"2": "item/altar/lvl2"
 	},
 	"elements": [

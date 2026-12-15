@@ -84,7 +84,9 @@ Important settings:
 - `limits.max-copper-armor`: maximum number of copper armor pieces equipped at once.
 - `bone-blade`, `bloodlust`, `nightpiercer`, `vulcan_crossbow`, `pale-gun`, `frost-scythe`, `pure-blade`, `knightfall`, `shadow-blade`, `hyperion`, `wither-blade`, `earth-gauntlet`, and `cutlass` configure their respective abilities.
 
-`items.yml` controls Warden Heart drops, material recipes, and every copper armor setting. Existing configuration files are not overwritten automatically during updates, so new options may need to be copied from `src/main/resources`.
+`items.yml` controls Warden Heart drops, material recipes, and every copper armor setting. The plugin adds missing settings in `items.yml`, `weapons.yml` and `models.yml` on startup and `/al reload`. Existing custom values and lists are preserved.
+
+In `weapons.yml`, `eclipse.stars.damage` is the damage per star in health points. The defaults are 2 points per star, 6 stars per cast and a 2.5-block impact radius. Adjust `eclipse.stars.count` and `eclipse.stars.radius` to change the volley.
 
 ## BLOCK and BLOCK_CRUMBLE Particles
 

@@ -1,3 +1,4 @@
+model-revision: 1
 tooltip-revision: 2
 # =========================================================
 # AltarLegendaryWH - Models & Visuals Configuration
@@ -16,37 +17,37 @@ weapons:
   bone_blade:
     material: "NETHERITE_SWORD"
     custom-model-data: 1
-    item-model: ""
+    item-model: "altar:bone_blade"
     tooltip-style: "minecraft:bone"
 
   bloodlust:
     material: "NETHERITE_SWORD"
     custom-model-data: 3
-    item-model: ""
+    item-model: "altar:bloodlust"
     tooltip-style: "minecraft:red"
 
   nightpiercer:
     material: "NETHERITE_SWORD"
     custom-model-data: 5
-    item-model: ""
+    item-model: "altar:nightpiercer"
     tooltip-style: "minecraft:red"
 
   vulcan_crossbow:
     material: "CROSSBOW"
     custom-model-data: 1
-    item-model: ""
+    item-model: "altar:vulcan_crossbow"
     tooltip-style: "minecraft:vulcan"
 
   pale_gun:
     material: "CROSSBOW"
     custom-model-data: 2
-    item-model: ""
+    item-model: "altar:pale_gun"
     tooltip-style: "minecraft:gold"
 
   pure_blade:
     material: "NETHERITE_SWORD"
     custom-model-data: 7
-    item-model: ""
+    item-model: "altar:pure_blade"
     tooltip-style: "minecraft:pure"
 
   knightfall:
@@ -55,70 +56,70 @@ weapons:
     levels:
       level-1:
         custom-model-data: 1
-        item-model: ""
+        item-model: "minecraft:mace/lv1"
       level-2:
         custom-model-data: 2
-        item-model: ""
+        item-model: "minecraft:mace/lv2"
       level-3:
         custom-model-data: 3
-        item-model: ""
+        item-model: "minecraft:mace/lv3"
 
   shadow_blade:
     material: "NETHERITE_SWORD"
     custom-model-data: 10
-    item-model: ""
+    item-model: "altar:shadow_blade"
     tooltip-style: "minecraft:pure"
 
   windweaver:
     material: "NETHERITE_SWORD"
     custom-model-data: 12
-    item-model: ""
+    item-model: "altar:windweaver"
     tooltip-style: "minecraft:pure"
 
   hyperion:
     material: "NETHERITE_SWORD"
     custom-model-data: 6
-    item-model: ""
+    item-model: "altar:hyperion"
     tooltip-style: "minecraft:gold"
 
   wither_blade:
     material: "NETHERITE_SWORD"
     custom-model-data: 9
-    item-model: ""
+    item-model: "altar:wither_blade"
     tooltip-style: "minecraft:pure"
 
   earth_gauntlet:
     material: "NETHERITE_SWORD"
     custom-model-data: 8
-    item-model: ""
+    item-model: "altar:earth_gauntlet"
     tooltip-style: "minecraft:earth"
 
   cutlass:
     material: "NETHERITE_SWORD"
     custom-model-data: 11
-    item-model: ""
+    item-model: "altar:cutlass"
     tooltip-style: "minecraft:tidebreaker"
 
   frost_scythe:
     material: "TRIDENT"
     custom-model-data: 4
-    item-model: "minecraft:netherite_sword"
+    item-model: "altar:frost_scythe"
     tooltip-style: "minecraft:frost"
     projectile:
       material: "NETHERITE_AXE"
       custom-model-data: 1
-      item-model: ""
+      item-model: "altar:frost_scythe_projectile"
 
   paladins_battle_axe:
     material: "NETHERITE_AXE"
     custom-model-data: 2
-    item-model: ""
+    item-model: "altar:paladins_battle_axe"
     tooltip-style: "minecraft:gold"
 
   crazyslots:
     material: "CLAY_BALL"
     custom-model-data: 4
-    item-model: ""
+    item-model: "altar:crazyslots"
     tooltip-style: "minecraft:gold"
 
   wand_of_illusion:

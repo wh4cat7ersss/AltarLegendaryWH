@@ -23,6 +23,7 @@ public class PaleShardItem {
         ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
+            meta.setItemModel(new NamespacedKey("altar", "pale_shard"));
             meta.setCustomModelData(2);
             meta.setTooltipStyle(NamespacedKey.minecraft("pure"));
 

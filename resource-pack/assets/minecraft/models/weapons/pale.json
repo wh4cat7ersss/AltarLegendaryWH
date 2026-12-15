@@ -3,6 +3,7 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [32, 32],
 	"textures": {
+		"particle": "item/altar/palegun",
 		"1": "item/altar/palegun"
 	},
 	"elements": [
